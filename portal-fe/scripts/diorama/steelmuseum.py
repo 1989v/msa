@@ -230,8 +230,8 @@ def lumps(lite,at,seed=6):
     S=H.Scene()
     for v in range(3):
         m=M(); R=np.random.default_rng(seed+v); n=10 if lite else 20; t=np.linspace(0,2*np.pi,n+1); J=R.uniform(-.05,.05,n+1); J[-1]=J[0]
-        rows=[(1.06,-.5,4.5),(1.08,.28,4.5),(1.02,.52,3.6),(.86,.70,2.4),(.80,.78,2.),(.60,.86,2.),(.0,.88,2.)]; P=np.array([[((1+J[j])*r*np.sign(np.cos(a))*abs(np.cos(a))**(2/k),(1+J[j]*.8)*r*np.sign(np.sin(a))*abs(np.sin(a))**(2/k),z+J[(j*3)%n]*.5*(r>.1)) for j,a in enumerate(t)] for r,z,k in rows]); grid(m,P,I['oldgranite'],smooth=True,flip=False); S.lib[f'seat{v}']=('m',m)
-    for i,(x,y,z,k) in enumerate(at): S.put(f'seat{i%3}',[T((x,y,z),rz=i*.9,s=(k,k*.92,k*.9))])
+        rows=[(1.02,-.5,4.5),(1.08,.22,4.2),(1.03,.44,3.4),(.90,.62,2.7),(.68,.77,2.3),(.38,.86,2.),(.0,.89,2.)]; P=np.array([[((1+J[j])*r*np.sign(np.cos(a))*abs(np.cos(a))**(2/k),(1+J[j]*.8)*r*np.sign(np.sin(a))*abs(np.sin(a))**(2/k),z+J[(j*3)%n]*.5*(r>.1)) for j,a in enumerate(t)] for r,z,k in rows]); grid(m,P,I['rawgranite'],smooth=True,flip=False); S.lib[f'seat{v}']=('m',m)
+    for i,(x,y,z,k) in enumerate(at): S.put(f'seat{i%3}',[T((x,y,z),rz=i*.9,s=(k,k*.92,k*1.3))])
     return S
 def beast(lite,k=1.):
     """small stone sheep from before a tomb: shoulders and rump rising from a dipped back, curled horns laid against a lowered head, legs in relief on the block left between them. Head to the south"""
@@ -466,7 +466,7 @@ def slabs_(g,R,x0,x1,y0,y1,a,b,z,mats,lite,e=.012,rough=.004,chip=0.,wild=0.,ton
     for i in range(n):
         u,v=x0+b*i,x0+b*(i+1); m=max(1,int(round((y1-y0)/a))); w=(y1-y0)/m; o=(.5 if i%2 else 0.)+(R.uniform(-.06,.06) if i%2 else 0.)+wild*R.uniform(-.3,.3); Y=np.r_[y0,[y0+w*(j+o) for j in range(m)],y1]; Y=Y[np.r_[True,np.diff(Y)>.12]]; Y[-1]=y1
         for p,q in zip(Y[:-1],Y[1:]):
-            d=R.normal()*rough; c=[R.uniform(0,chip) for _ in range(4)]; t=np.array([(u+e+c[0],p+e+c[1],z(u)+d),(v-e-c[2],p+e+c[3],z(v)+d),(v-e-c[1],q-e-c[0],z(v)+d),(u+e+c[3],q-e-c[2],z(u)+d)]); k=I[mats[0] if R.random()<.78 else mats[1]]; r=.5+(R.random()-.5)*tone
+            d=float(np.clip(R.normal()*rough,-.012,.014)); c=[R.uniform(0,chip) for _ in range(4)]; t=np.array([(u+e+c[0],p+e+c[1],z(u)+d),(v-e-c[2],p+e+c[3],z(v)+d),(v-e-c[1],q-e-c[0],z(v)+d),(u+e+c[3],q-e-c[2],z(u)+d)]); k=I[mats[0] if R.random()<.78 else mats[1]]; r=.5+(R.random()-.5)*tone
             g.add(t,[[0,1,2,3]],[t[:,:2]],k,r)
             if not lite: f=t-[0,0,.05]; g.add(np.r_[t,f],[[1,0,4,5],[2,1,5,6],[3,2,6,7],[0,3,7,4]],None,k,r)
 def walled(g,P,top,foot,lite,mat='palestone',t=.34):
@@ -485,7 +485,7 @@ def _court(lite):
     S=H.Scene(); g=S.g('court'); R=np.random.default_rng(17); y0,y1=46.55,58.7; xa,xb,xc=49.6,62.6,72.7; z=lambda x:float(RAMP(x))
     V=np.array([(42.,42.4,float(WAY(42.))+.012),(xa,42.4,float(WAY(xa))+.012),(xa,62.,float(WAY(xa))+.012),(42.,62.,float(WAY(42.))+.012)]); g.add(V,[[0,1,2,3]],[V[:,:2]],I['plazastone'],.5)
     V=np.array([(41.,62.,float(WAY(41.))+.02),(53.,62.,float(WAY(53.))+.02),(53.,73.,float(WAY(53.))+.02),(41.,73.,float(WAY(41.))+.02)]); g.add(V,[[0,1,2,3]],[V[:,:2]],I['lawn'],.5)
-    [grid(g,np.array([[(x,y,z(x)-.022) for y in(y0,y1)] for x in np.linspace(a,b,5)]),I[m],smooth=False) for a,b,m in((xa,xb,'ledger'),(xb,xc,'lawn'))]
+    [grid(g,np.array([[(x,y,z(x)-.022) for y in(y0,y1)] for x in np.linspace(a,b,5)]),I[m],smooth=False) for a,b,m in((xa,xb-.06,'ledger'),(xb-.06,xc,'lawn'))]
     slabs_(g,R,xa+.36,xb-.34,y0,y1,1.8 if lite else .92,.84 if lite else .42,z,('rawgranite','rawgranite'),lite)
     for x in(xa+.17,xb-.17): [g.add(t,[[0,1,2,3]],[t[:,:2]],I['palestone'],R.random()) for p,q in zip(np.linspace(y0,y1,10)[:-1],np.linspace(y0,y1,10)[1:]) for t in [np.array([(x-.16,p+.006,z(x-.16)+.012),(x+.16,p+.006,z(x+.16)+.012),(x+.16,q-.006,z(x+.16)+.012),(x-.16,q-.006,z(x-.16)+.012)])]]
     B=(51.15,55.4)
@@ -498,11 +498,20 @@ def _court(lite):
     for y in(49.8,54.8): t=np.array([(86.3,y-.18,z(86.3)+.014),(91.6,y-.18,z(91.6)+.014),(91.6,y+.18,z(91.6)+.014),(86.3,y+.18,z(86.3)+.014)]); g.add(t,[[0,1,2,3]],[t[:,:2]],I['palestone'],.5)
     # stepped wall on the south side, turf on each step
     T_=[(48.6,58.5,-1.22),(58.5,63.4,-1.58),(63.4,69.3,-1.80),(69.3,72.7,-2.16)]
-    walled(g,[(a,y0) for a,_,_ in T_]+[(T_[-1][1],y0)],[(t,t) for *_,t in T_],[(z(max(a,xa))-.06,z(b)-.06) for a,b,_ in T_],lite)
+    walled(g,[(T_[-1][1],y0)]+[(a,y0) for a,_,_ in T_[::-1]],[(t,t) for *_,t in T_[::-1]],[(z(b)-.06,z(max(a,xa))-.06) for a,b,_ in T_[::-1]],lite)
     for i,(a,b,t) in enumerate(T_):
         V=np.array([(a,43.4,t-.03),(b,43.4,t-.03),(b,y0+.0,t-.03),(a,y0+.0,t-.03)]); g.add(V,[[0,1,2,3]],[V[:,:2]],I['lawn'],.5)
         if i: walled(g,[(a+.02,43.4),(a+.02,y0)],[(T_[i-1][2],)*2],[(t-.1,t-.1)],lite)
     walled(g,[(72.7,43.4),(72.7,y0)],[(-2.16,-2.16)],[(-3.4,-3.4)],lite)
+    # dressed walls and grassy floor of the channel on both sides of the bridge
+    for y,q in((41.55,47.1),(59.65,64.55)):
+        for P_ in([(75.0,y),(75.0,q)],[(83.3,q),(83.3,y)]): walled(g,P_,[(-2.82,-2.82)],[(-5.64,-5.64)],lite)
+        V=np.array([(75.,y,-5.58),(83.3,y,-5.58),(83.3,q,-5.58),(75.,q,-5.58)]); g.add(V,[[0,1,2,3]],[V[:,:2]],I['lawn'],.5)
+    walled(g,[(83.3,41.55),(75.,41.55)],[(-2.82,-2.82)],[(-5.64,-5.64)],lite); walled(g,[(75.,64.55),(83.3,64.55)],[(-2.82,-2.82)],[(-5.64,-5.64)],lite)
+    # the painted guide line and the two red bands across the yard
+    for Q_,w,m in(([(6,68),(13,68),(23.9,57.4),(33.5,48.4),(41.4,40.9),(49.5,32.5),(58.8,25.8),(64,21)],.30,'yellow'),([(27.7,58.),(44.7,40.8),(60.9,27.)],.75,'redpaver'),([(48.1,42.1),(56.6,35.5),(64.3,29.1)],.75,'redpaver')):
+        Q_=np.array(Q_,float); s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q_,axis=0),axis=1))]; u=np.linspace(0,s_[-1],max(2,int(s_[-1]/(6. if lite else 3.)))+1); C=np.c_[np.interp(u,s_,Q_[:,0]),np.interp(u,s_,Q_[:,1])]; D=np.gradient(C,axis=0); D/=np.linalg.norm(D,axis=1)[:,None]; n=np.c_[-D[:,1],D[:,0]]*w/2
+        for a,b,c,d in zip(C[:-1]-n[:-1],C[1:]-n[1:],C[1:]+n[1:],C[:-1]+n[:-1]): v=np.array([(*q,float(WAY(q[0]))+.175+(.01 if m=='yellow' else 0)) for q in(a,b,c,d)]); g.add(v,[[0,1,2,3]],[v[:,:2]],I[m],.5)
     # lawn of the sheep: a skin over the ground with a low kerb toward the walk
     Q=[(56.3,42.8),(68.3,31.3),(78.,35.8),(77.,43.0),(72.7,43.6),(58.4,43.6)]; f=lambda x:float(WAY(x))+.03
     from shapely.geometry import Polygon,box as rect
@@ -512,7 +521,7 @@ def _court(lite):
             c=A.intersection(rect(x,y,x+s,y+s))
             if c.is_empty or c.geom_type!='Polygon' or c.area<.02: continue
             v=np.array(c.exterior.coords[:-1]); v=v if c.exterior.is_ccw else v[::-1]; v=np.array([(a,b,f(a)+.03*np.sin(a*.7+b*.5)) for a,b in v]); g.add(v,[list(range(len(v)))],[v[:,:2]],I['lawn'],.5)
-    for p,q in zip(Q[:3],Q[1:4]): W,L=side(p,q); poly(g,W,[(0,f(p[0])-.9),(L,f(q[0])-.9),(L,f(q[0])+.02),(0,f(p[0])+.02)],0.,'palestone')
+    for p,q in zip(Q[:3],Q[1:4]): W,L=side(p,q); poly(g,W,[(0,f(p[0])-1.7),(L,f(q[0])-1.7),(L,f(q[0])+.02),(0,f(p[0])+.02)],0.,'palestone')
     return S
 # ---------------------------------------------------------------- neighbour
 def _cafe(lite,h=17.6):
@@ -540,10 +549,16 @@ def _terrace(lite):
         for k,z in enumerate(np.arange(-2.2,zt-.1,.42)):
             for x in np.arange(.6+.62*(k%2),L,1.24): quad(g,W,(x,-.005,z),(x+.014,-.005,z),(x+.014,-.005,min(z+.42,zt-.06)),(x,-.005,min(z+.42,zt-.06)),'ledger')
     bump(g,W,0,L,zt-.06,zt+.06,.06,'oldgranite'); bump(g,W,0,L,zt-.06,zt+.06,.35,'oldgranite',.35)
-    for x in np.arange(.2,L+.01,.16 if not lite else L+1): box(g,(x,2.9,zt+.55),(.11,.03,1.15),0,I['timber'],T=W)
-    [box(g,(L/2,2.95,zt+z),(L,.05,.08),0,I['timber'],T=W) for z in(.25,.95)]; lite and box(g,(L/2,2.9,zt+.55),(L,.04,1.1),0,I['timber'],T=W)
-    for _ in range(1500 if lite else 9000):
-        x=R.uniform(0,L); d=.5+.5*np.sin(x*.9)*np.sin(x*.37+1); z=zt+.1-abs(R.normal())*(.25+1.0*d); tuft(g,W[:3,:3]@np.array([x,-.05,max(z,-2.)])+W[:3,3],.17 if lite else .075,'sprig' if R.random()<.35 else 'boxsprig',R) if R.random()<.12+.88*d*min(1,x/9+.1) else None
+    # slatted fence on top and creeper down the face, on the three sides that show
+    from scipy.ndimage import gaussian_filter as gf
+    for k,(p_,q_,y0,u0,low) in enumerate((((-11.6,0.),(11.2,0.),2.9,.38,-2.1),((11.2,0.),(12.,3.6),.12,0.,-2.5),((12.,3.6),(18.,4.),.12,0.,-2.5))):
+        V,l=side(p_,q_); box(g,(l*(1+u0)/2,y0,zt+.62),(l*(1-u0),.05,1.24),0,I['timber'],T=V) if lite else [box(g,(x,y0,zt+.62),(.085,.035,1.24),0,I['timber'],T=V) for x in np.arange(l*u0+.06,l,.125)]
+        lite or [box(g,(l*(1+u0)/2,y0+.05,zt+z),(l*(1-u0),.05,.08),0,I['timber'],T=V) for z in(.25,1.0)]
+        nu,nz=max(3,int(l/(.9 if lite else .30))),5 if lite else 12; n_=gf(R.normal(size=(nu+1,nz+1)),(2.2,1.2) if not lite else .8); n_/=n_.std(); X=np.linspace(0,l,nu+1); Z=np.linspace(low,zt+.10,nz+1); cover=(1.15*np.clip(X/l*2.2-.1,0,1)[:,None] if k==0 else 1.1)+.55*((Z-low)/(zt-low))[None]-.45+.42*n_; d=np.clip(cover,-.5,1)*.20
+        grid(g,np.array([[V[:3,:3]@np.array([x,-d[a_,b_],z])+V[:3,3] for b_,z in enumerate(Z)] for a_,x in enumerate(X)]),I['azaleasprig'],smooth=not lite)
+        for _ in range(int(l*(70 if lite else 520))):
+            a_,b_=R.integers(nu+1),R.integers(nz+1); x,z=X[a_]+R.uniform(-.2,.2),Z[b_]+R.uniform(-.12,.12)
+            if cover[a_,b_]>-.06 and 0<x<l and z<zt+.16: tuft(g,V[:3,:3]@np.array([x,-max(d[a_,b_],0)-.02,z])+V[:3,3],.17 if lite else .062,'sprig' if R.random()<.18 else 'boxsprig',R)
     for _ in range(1500 if lite else 8000): x=R.uniform(4.,L); y=R.uniform(.5,2.6); tuft(g,W[:3,:3]@np.array([x,y,zt+.1+R.uniform(0,.75)*(1+.3*np.sin(x*1.3))])+W[:3,3],.20 if lite else .09,'boxsprig' if R.random()<.8 else 'sprig',R)
     for i in range(46):
         x,y=R.uniform(-3.,15.),R.uniform(5.,14.)
