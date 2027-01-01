@@ -11,6 +11,7 @@ from kit import *
 from parts import I
 from sights import face,rod,slab,pt
 import lakeside
+from expo import words
 from lakeside import glassrail,deckfill,smooth,posts
 def prism(*a,**k): import landmarks as L; return L.prism(*a,**k)
 def bar(g,p,q,w,h,mat,up=None): d=np.asarray(q,float)-np.asarray(p,float); lakeside.bar(g,p,q,w,h,mat,up if up is not None else (1.,0,0) if abs(d[2])>.95*np.linalg.norm(d) else UP)
@@ -48,7 +49,7 @@ def walls(S,w,fine):
     P=np.c_[E-o*.10,np.zeros(n+1)][::1 if fine else 3]; strip(g,P+UP*Z0,P-UP*.5,'concrete',.5); strip(g,P+UP*Z0,P+UP*Z0-np.c_[o,0*o[:,0]][::1 if fine else 3]*.5,'concrete',.5)
     if not fine: return
     for i in range(n+1):   # upright bars
-        d=np.array([-o[i][1],o[i][0]])*.036; a,b=G[i]+o[i]*.13,G[i]-o[i]*.10; q=[a-d,a+d,b+d,b-d]; V=[np.r_[p,z] for z in(Z0,top[i]+.1) for p in q]; g.add(V,[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],None,I['cleanwhite'],.5)
+        d=np.array([-o[i][1],o[i][0]])*.036; a,b=G[i]+o[i]*.10,G[i]-o[i]*.04; q=[a-d,a+d,b+d,b-d]; V=[np.r_[p,z] for z in(Z0,top[i]+.1) for p in q]; g.add(V,[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],None,I['cleanwhite'],.5)
     k=1
     while Z0+k*PH<top.max():   # level bars
         z=Z0+k*PH; on=top>z+.15; i=0
@@ -56,15 +57,15 @@ def walls(S,w,fine):
             if not on[i]: i+=1; continue
             j=i
             while j<n and on[j+1]: j+=1
-            if j>i: a=np.array([x3(m,.09,z) for m in range(i,j+1)]); b=np.array([x3(m,-.02,z) for m in range(i,j+1)]); h=UP*.032; strip(g,a-h,a+h,'cleanwhite',.5); strip(g,a-h,b-h,'cleanwhite',.5); strip(g,a+h,b+h,'cleanwhite',.5)
+            if j>i: a=np.array([x3(m,.09,z) for m in range(i,j+1)]); b=np.array([x3(m,-.02,z) for m in range(i,j+1)]); h=UP*.042; strip(g,a-h,a+h,'cleanwhite',.5); strip(g,a-h,b-h,'cleanwhite',.5); strip(g,a+h,b+h,'cleanwhite',.5)
             i=j+1
         k+=1
-    for lev,(grp,gap,skip) in((2,(5,1,0)),(5,(6,2,2)),(9,(5,3,1)),(13,(4,4,3))):   # windows hinged at their upper edge
+    for lev,(grp,gap,skip) in((2,(11,1,0)),(6,(14,3,2)),(11,(9,4,1))):   # windows hinged at their upper edge
         z0=Z0+lev*PH; i=2+skip
         while i<n-2:
             for m in range(i,min(i+grp,n-1)):
                 if top[m]<z0+PH+1.2 or top[m+1]<z0+PH+1.2 or w.shut(m): continue
-                a,b=x3(m,.10,z0+PH-.03),x3(m+1,.10,z0+PH-.03); e,f=x3(m,.40,z0+.10),x3(m+1,.40,z0+.10); c.add([e,f,b,a],[[0,1,2,3]],[[(.06,.06),(1.02,.06),(1.02,1.49),(.06,1.49)]],I['hothouse'],r.random()); rod(g,e,f,.028,'cleanwhite',3); rod(g,a,e,.022,'cleanwhite',3); rod(g,b,f,.022,'cleanwhite',3); g.add([x3(m,.02,z0+.03),x3(m+1,.02,z0+.03),x3(m+1,.02,z0+.62),x3(m,.02,z0+.62)],[[0,1,2,3]],None,I['blackmetal'],.3)
+                a,b=x3(m,.10,z0+PH-.03),x3(m+1,.10,z0+PH-.03); e,f=x3(m,.27,z0+.06),x3(m+1,.27,z0+.06); c.add([e,f,b,a],[[0,1,2,3]],[[(.06,.06),(1.02,.06),(1.02,1.49),(.06,1.49)]],I['hothouse'],r.random()); rod(g,e,f,.028,'cleanwhite',3); rod(g,a,e,.022,'cleanwhite',3); rod(g,b,f,.022,'cleanwhite',3); g.add([x3(m,.02,z0+.03),x3(m+1,.02,z0+.03),x3(m+1,.02,z0+.95),x3(m,.02,z0+.95)],[[0,1,2,3]],None,I['blackmetal'],.3)
             i+=grp+gap
 def skeleton(S,w,fine):
     """white steel inside: lattice posts along the wall, lattice girders under the roof and round columns"""
@@ -184,7 +185,7 @@ def iris_hall():
     wc=Polygon([(-38.5,-5.2),(-31.,-9.2),(-25.8,-13.),(-22.9,-18.6),(-21.6,-24.5),(-18.2,-15.9),(-21.6,-9.),(-23.4,-2.),(-31.,.2)]); t=np.linspace(0,1,13)[:,None]; A0,A1,AM=np.array([34.6,-14.6]),np.array([22.9,-28.9]),np.array([24.6,-19.0]); cur=A0*(1-t)**2+AM*2*t*(1-t)+A1*t*t
     def make(fine):
         S=H.Scene(); g=S.g('b'); c=S.g('clearglass'); W='wallpale'; seg=24 if fine else 9
-        deckfill(g,unary_union([dsk(17.05,seg),west,east,north]).difference(dsk(6.0,seg)).difference(petals),HALL_Z,'wallwhite',0.,.55,'wallpale')
+        deckfill(g,unary_union([dsk(17.05,seg),west,east,north]).difference(dsk(6.0,seg)).difference(petals),HALL_Z,'concrete',0.,.55,'wallpale')
         a=np.linspace(0,2*np.pi,4*seg+1); R=lambda r,z:np.c_[np.cos(a)*r,np.sin(a)*r,np.full(len(a),z)]
         strip(g,R(6.,HALL_Z),R(6.,HALL_Z+.55),'wallpale',.5); strip(g,R(6.,HALL_Z+.55),R(6.35,HALL_Z+.55),'wallpale',.5); strip(g,R(6.35,HALL_Z+.55),R(6.35,HALL_Z),'wallpale',.5); strip(c,R(6.05,.1),R(6.05,HALL_Z-.5),'hothousefar',.5,uv=lambda i,k:(i*1.08*(1 if fine else 2.),k*6.1)); deckfill(g,dsk(6.05,seg),.12,'lawn',0.,.1,None); deckfill(g,unary_union([dsk(24,seg),west,east]).difference(dsk(6.05,seg)).difference(petals),.05,'paveblock',0.,.3,None)
         for w in P:   # skylights
@@ -195,7 +196,7 @@ def iris_hall():
             for i in range(n+1): e0,e1=.055/2+.004,.020/2+.003; x=k[i]; g.add([q(x-e0,r0,zb+.05),q(x+e0,r0,zb+.05),q(x+e1,r1,zt+.05),q(x-e1,r1,zt+.05)],[[0,1,2,3]],None,I[W],.55)
             for x in(t0,t1): g.add([q(x,r0,HALL_Z),q(x,r0,zb),q(x,r1,zt),q(x,r1,HALL_Z)],[[0,1,2,3]],None,I[W],.45)
         # staff block
-        b=np.array(block.exterior.coords)[:-1]; b=b if area(b)>0 else b[::-1]; prism(g,b,-.5,5.45,'brownbrick'); prism(g,np.array(block.buffer(.06,join_style=2).exterior.coords)[:-1],5.45,6.1,'wallpale'); deckfill(g,block.buffer(-.35,join_style=2),6.02,'wallwhite',0.,.1,None); ny=58.5
+        b=np.array(block.exterior.coords)[:-1]; b=b if area(b)>0 else b[::-1]; prism(g,b,-.5,5.45,'brownbrick'); prism(g,np.array(block.buffer(.06,join_style=2).exterior.coords)[:-1],5.45,6.1,'wallpale'); deckfill(g,block.buffer(-.35,join_style=2),6.02,'concrete',0.,.1,None); ny=58.5
         for x,wd,h0,h1,m in((15.6,3.4,0,3.4,'cleanwhite'),(-1.5,3.6,0,3.6,'cleanwhite'),(6.2,4.4,0,3.3,'blackmetal'),(-9.5,1.2,0,2.3,'satinsteel'),(12,1.2,3.6,4.6,'cleanwhite'),(9.2,1.2,3.6,4.6,'cleanwhite'),(2.4,1.2,3.6,4.6,'cleanwhite'),(-5,1.2,3.6,4.6,'cleanwhite'),(-12.6,1.2,3.6,4.6,'cleanwhite')): box(g,(x,ny+.03,(h0+h1)/2),(wd,.10,h1-h0),0,I[m],.5)
         box(g,(6.2,ny+1.3,3.5),(6.,2.6,.16),0,I['postdark'],.5); [rod(g,(x,ny+2.4,0),(x,ny+2.4,3.5),.07,'satinsteel',6 if fine else 4) for x in(3.6,8.8)]
         for p,sz in(((-7,44,6.8),(3.2,2.2,1.5)),((-1.5,47,6.6),(2.0,2.0,1.1)),((8,50,6.7),(1.5,1.5,1.3)),((4,38,6.5),(1.3,2.2,.9))): box(g,p,sz,0,I['tubegrey'],.5)
@@ -228,8 +229,9 @@ def crescent_hall():
         bands=[(0,1,0.,ws),(0,1,wn,1.)]+[(a,b,ws,wn) for a,b in((0,.055),(.165,.205),(.345,.40))]
         for a,b,v0,v1 in bands:
             strip(g,cut(Q(v1),a,b),cut(Q(v0),a,b),R,lambda i:.35+.3*((i*3)%4)/3); strip(g,cut(Q(v1,-.9),a,b),cut(Q(v0,-.9),a,b),F,.5)
-        for v,o in((0.,0.),(1.,0.)): e=Q(v); strip(g,e,e-UP*1.05,R,lambda i:.3+.4*((i*5)%7)/6); strip(g,e-UP*1.05,Q(.13 if v==0 else .87,-1.9),F,lambda i:.35+.3*((i*3)%5)/4)
-        for v0,v1 in((.0,1.),): e0,e1=A[0],B[0]; L=np.linspace(0,1,13)[:,None]; w=e0+(e1-e0)*L; strip(g,w,w-UP*1.05,R,lambda i:.3+.4*((i*5)%7)/6); q=w+np.r_[(A[6 if fine else 2]-A[0])[:2]*.7,0]; strip(g,w-UP*1.05,q-UP*1.95,F,.5)
+        km=6 if fine else 2; cl=lambda V:V[np.maximum(np.arange(n),km)]
+        for v in(0.,1.): e=Q(v); strip(g,e,e-UP*1.05,R,lambda i:.3+.4*((i*5)%7)/6); strip(g,e-UP*1.05,cl(Q(.13 if v==0 else .87,-1.9)),F,lambda i:.35+.3*((i*3)%5)/4)
+        for v0,v1 in((.0,1.),): e0,e1=A[0],B[0]; L=np.linspace(0,1,13)[:,None]; w=e0+(e1-e0)*L; strip(g,w,w-UP*1.05,R,lambda i:.3+.4*((i*5)%7)/6); q=Q(.13,-1.9)[km]*(1-L)+Q(.87,-1.9)[km]*L; strip(g,w-UP*1.05,q,F,.5)
         for v,w in((ws,-.9),(wn,-.9)): e=cut(Q(v),.055,1.); strip(g,e,e+UP*w,R,.35)
         for a in(.055,.165,.205,.345): k=int(round(a*(n-1))); e=np.array([Q(v)[k] for v in(ws,.4,.6,wn)]); strip(g,e,e-UP*.9,R,.4)
         if fine:
@@ -246,33 +248,44 @@ def crescent_hall():
         for s in np.linspace(.04,.96,13 if fine else 5): bar(g,q[0]+(q[1]-q[0])*s,q[3]+(q[2]-q[3])*s,.08,.22,'postdark')
         for s in(.33,.66): bar(g,q[0]+(q[3]-q[0])*s,q[1]+(q[2]-q[1])*s,.12,.26,'postdark')
         # round columns
-        for a,v in((.05,.16),(.05,.80),(.13,.16),(.19,.16),(.19,.80),(.27,.15),(.35,.15),(.43,.14),(.12,.84)): p=Q(v)[int(round(a*(n-1)))]; z0=5.0 if v<.2 and a>.2 else .1; posts(g,[p],z0,p[2]-1.7,.40,12 if fine else 6,'tubegrey')
+        for a,v in((.05,.16),(.065,.865),(.13,.16),(.19,.16),(.19,.80),(.27,.15),(.35,.15),(.43,.14),(.14,.865)): p=Q(v)[int(round(a*(n-1)))]; z0=5.0 if v<.2 and a>.2 else 4.6 if v>.85 else .1; posts(g,[p],z0,p[2]-1.7,.40,12 if fine else 6,'tubegrey')
         # ground floor: south front of glass under a long pale parapet, upper floor of glass set back behind the terrace
         def glass(P,z0,z1,step=1.5,mid=(2.4,),mat='aquaglass'):
             P=np.asarray(P,float)[:,:2]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; k=max(1,int(round(L[-1]/(step if fine else step*3)))); s=np.linspace(0,L[-1],k+1); X=np.stack([np.interp(s,L,P[:,i]) for i in(0,1)],1); z1=np.broadcast_to(z1,len(P)); Z=np.interp(s,L,z1)
             strip(g,np.c_[X,np.full(k+1,z0)],np.c_[X,Z],mat,.5,uv=lambda i,j:(i*(1. if fine else 3.),j*(Z[min(i,k)]-z0)/1.5))
             if fine: [bar(g,f3(X[i],z0),f3(X[i],Z[i]),.07,.12,'postdark') for i in range(k+1)]; [bar(g,f3(X[i],z0+h),f3(X[i+1],z0+h),.06,.08,'postdark') for h in(.06,*mid) for i in range(k)]
-        G=cut(Q(.20),.20,.90); Pz=cut(Q(.085),.20,.93); glass(G,.1,4.9); strip(g,up(Pz,5.0),up(cut(Q(.30),.20,.93),5.0),'wallpale',.5); lowz=np.minimum(7.0,Pz[:,2]-1.05); strip(g,up(Pz,lowz),up(Pz,4.9),'creampaint',lambda i:.35+.3*((i*3)%5)/4); In=cut(Q(.097),.20,.93); strip(g,up(Pz,lowz),up(In,lowz),'creampaint',.6); strip(g,up(In,lowz),up(In,5.9),'creampaint',.5); strip(g,up(In,5.95),up(cut(Q(.34),.20,.93),5.95),'lakedeck',.5)
+        G=cut(Q(.20),.20,.90); Pz=cut(Q(.085),.20,.93); glass(G,.1,4.9); strip(g,up(Pz,5.0),up(cut(Q(.30),.20,.93),5.0),'wallpale',.5); lowz=np.minimum(7.0,Pz[:,2]-1.05); strip(g,up(Pz,lowz),up(Pz,4.9),'ivorypaint',lambda i:.35+.3*((i*3)%5)/4); In=cut(Q(.097),.20,.93); strip(g,up(Pz,lowz),up(In,lowz),'ivorypaint',.6); strip(g,up(In,lowz),up(In,5.9),'ivorypaint',.5); strip(g,up(In,5.95),up(cut(Q(.34),.20,.93),5.95),'lakedeck',.5)
         glass(cut(Q(.34),.40,.80),5.95,cut(Q(.34),.40,.80)[:,2]-1.0,1.7,(2.6,)); glass([Q(.34)[int(.40*(n-1))],Q(.72)[int(.40*(n-1))]],.1,10.4,1.6,(2.5,5.2,7.6)); glass(cut(Q(.90),.40,.92),.1,cut(Q(.90),.40,.92)[:,2]-1.1,1.6,(2.5,5.,7.4))
-        for k0,k1,v in((.40,.92,.895),): W_=cut(Q(v),k0,k1); strip(g,up(W_,5.2),up(W_,4.3),'creampaint',.5)
+        for k0,k1,v in((.40,.92,.895),): W_=cut(Q(v),k0,k1); strip(g,up(W_,5.2),up(W_,4.3),'ivorypaint',.5)
         # timber terrace in front of the glass with a dark rail
-        D0,D1=cut(Q(.20),.22,.86),cut(Q(-.02),.22,.86); strip(g,up(D0,.32),up(D1,.32),'decking',.5); strip(g,up(D1,.32),up(D1,-.4),'umberboard',.5); k=len(D1); st=2 if fine else 3
+        D0,D1=cut(Q(.20),.22,.86),cut(Q(-.02),.22,.86); strip(g,up(D0,.32),up(D1,.32),'umberboard',.5); strip(g,up(D1,.32),up(D1,-.4),'umberboard',.5); k=len(D1); st=2 if fine else 3
         for i in range(0,k-1,st): a,b=D1[i],D1[min(k-1,i+st)]; bar(g,f3(a,.3),f3(a,1.45),.07,.07,'umberboard'); [bar(g,f3(a,z),f3(b,z),.05,.09,'umberboard') for z in((.62,.90,1.18,1.45) if fine else (.9,1.45))]
         # west end: low pale wall, and a pale block with a glass corner beside the porch
-        w=lambda a,v:Q(v)[int(round(a*(n-1)))][:2]; q=np.array([w(.05,.20),w(.20,.20),w(.20,.42),w(.05,.42)]); q=q if area(q)>0 else q[::-1]; prism(g,q,-.4,6.9,'creampaint'); q2=np.array([w(.05,.42),w(.16,.42),w(.16,.90),w(.05,.90)]); q2=q2 if area(q2)>0 else q2[::-1]; prism(g,q2,-.4,4.7,'creampaint')
+        w=lambda a,v:Q(v)[int(round(a*(n-1)))][:2]; q=np.array([w(.05,.20),w(.20,.20),w(.20,.42),w(.05,.42)]); q=q if area(q)>0 else q[::-1]; prism(g,q,-.4,6.9,'ivorypaint'); q2=np.array([w(.05,.42),w(.16,.42),w(.16,.90),w(.05,.90)]); q2=q2 if area(q2)>0 else q2[::-1]; prism(g,q2,-.4,4.7,'ivorypaint')
         o=np.array([.0,-.06]); a,b=w(.05,.20)+o,w(.20,.20)+o; glass([a,b],4.6,6.8,2.6,(),'greenglass'); glass([a,b],1.3,4.5,2.6,(2.2,)); d=(w(.05,.42)-w(.05,.20)); d/=np.linalg.norm(d); wn_=np.array([-d[1],d[0]]); wn_=wn_ if wn_[0]<0 else -wn_
-        for s in np.linspace(8.5,15.,4): c=w(.05,.20)+d*s+wn_*.04; g.add([f3(c,1.0),f3(c+d*1.1,1.0),f3(c+d*1.1,2.6),f3(c,2.6)],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['aquaglass'],.4)
+        W=frame((*w(.05,.20),0),(*d,0),(*-wn_,0),(0,0,1)); L_=np.linalg.norm(w(.05,.42)-w(.05,.20)); M_=np.linalg.norm(w(.05,.90)-w(.05,.42))
+        for x0,x1,z0_,z1_,fr in((.5,L_-.25,.15,2.75,'wineframe'),(L_+.5,L_+M_*.58,1.0,2.65,'postdark')):   # ground floor windows under the wall, those of the higher part in a red frame
+            k=max(2,int(round((x1-x0)/1.35))) if fine else 2; box(g,((x0+x1)/2,-.05,(z0_+z1_)/2),(x1-x0,.10,z1_-z0_),0,I['aquaglass'],.35,T=W)
+            for z in(z0_,z1_): box(g,((x0+x1)/2,-.09,z),(x1-x0+.16,.18,.14),0,I[fr],.5,T=W)
+            for x in np.linspace(x0,x1,k+1): box(g,(x,-.09,(z0_+z1_)/2),(.10,.17,z1_-z0_),0,I[fr if x in(x0,x1) else 'postdark'],.5,T=W)
+        # name on the edge of the roof over the porch; five slit windows and the word for the visitors' hall on the block below
+        e0,e1=Q(1.)[int(round(.165*(n-1)))],Q(1.)[int(round(.055*(n-1)))]; d=e1-e0; L_=np.linalg.norm(d[:2]); d=np.append(d[:2]/L_,0); W=frame((*e0[:2],0),d,(d[1],-d[0],0) if d[0]<0 else (-d[1],d[0],0),(0,0,1)); zr=lambda x:e0[2]+(e1[2]-e0[2])*x/L_; s=L_/7.6
+        words(g,W,'국립세종수목원' if fine else '',lambda i:(s*(i+.9),zr(s*(i+.9))+.78,0),s*.86,-.10,'edgewhite',.13); bar(g,f3(e0+d*.2-np.array([0,0,0]),zr(.2)-.28)+W[:3,1]*-.12,f3(e1,zr(L_)-.28)+W[:3,1]*-.12,.14,.56,'blackmetal')
+        for i in range(8 if fine else 0): x=s*(i+.4); bar(g,(e0+d*x)*[1,1,0]+UP*(zr(x)-.05)+W[:3,1]*-.02,(e0+d*x)*[1,1,0]+UP*(zr(x)+.5)+W[:3,1]*-.02,.05,.05,'steel')
+        b0,b1=w(.16,.90),w(.05,.90); d=b1-b0; L_=np.linalg.norm(d); d/=L_; no=np.array([d[1],-d[0]]); no=no if no[1]>0 else -no; W=frame((*b0,0),(*d,0),(*-no,0),(0,0,1))
+        for v in(.15,.29,.43,.63,.78): box(g,(v*L_,-.03,2.05),(.62,.14,2.15),0,I['postdark'],.5,T=W); box(g,(v*L_,-.08,2.05),(.48,.14,2.0),0,I['aquaglass'],.4,T=W)
+        fine and words(g,W,'방문자센터',lambda i:(L_*(.13+.058*i),5.02,0),.46,-.02,'satinsteel',.14)
         # roof garden between the arms, the plant room on it, the stair of seats and the raised garden at the end
-        Ga_=[cut(Q(v,-1.0),.40,.67) for v in(ws,wn)]; strip(g,Ga_[1],Ga_[0],'ground',.5); c=Q(.52)[int(.475*(n-1))]; d=Q(.52)[int(.53*(n-1))]-Q(.52)[int(.42*(n-1))]; an=np.arctan2(d[1],d[0]); TT=T((c[0],c[1],0),rz=an); box(g,(0,0,12.3),(9.6,6.4,4.0),0,I['creampaint'],.5,T=TT); box(g,(0,0,14.35),(9.9,6.7,.18),0,I['wallpale'],.5,T=TT)
+        Ga_=[cut(Q(v,-1.0),.40,.67) for v in(ws,wn)]; strip(g,Ga_[1],Ga_[0],'ground',.5); c=Q(.52)[int(.475*(n-1))]; d=Q(.52)[int(.53*(n-1))]-Q(.52)[int(.42*(n-1))]; an=np.arctan2(d[1],d[0]); TT=T((c[0],c[1],0),rz=an); box(g,(0,0,12.3),(9.6,6.4,4.0),0,I['ivorypaint'],.5,T=TT); box(g,(0,0,14.35),(9.9,6.7,.18),0,I['wallpale'],.5,T=TT)
         for x,y,a,b,h in((-2.6,.6,3.,3.2,1.5),(1.,.6,2.6,3.2,1.5),(3.7,-.4,1.3,2.4,1.1)): box(g,(x,y,14.4+h/2),(a,b,h),0,I['tubegrey'],.5,T=TT); fine and [box(g,(x,y,14.5+z),(a+.06,b+.06,.07),0,I['seamgrey'],.5,T=TT) for z in(.35,.7,1.05)]
         ns=16 if fine else 6; K=np.linspace(.67,.90,ns+1); P2=lambda a,v:np.array([np.interp(a,t,Q(v)[:,i]) for i in range(3)]); z=np.linspace(10.6,6.95,ns+1)
         for i in range(ns):
-            a=[f3(P2(K[i],v),z[i]) for v in(ws+.03,wn-.02)]; b=[f3(P2(K[i+1],v),z[i]) for v in(ws+.03,wn-.02)]; g.add([a[0],b[0],b[1],a[1]],[[0,1,2,3]],None,I['wallpale'],.35+.3*(i%2)); g.add([b[0],f3(b[0],z[i+1]),f3(b[1],z[i+1]),b[1]],[[0,1,2,3]],None,I['creampaint'],.25)
-        for v in(ws+.015,wn-.01): e=np.array([P2(k,v) for k in K]); strip(g,np.c_[e[:,:2],z+.95],np.c_[e[:,:2],z-3.],'creampaint',.5); e2=np.array([P2(k,v+(.018 if v<.5 else -.018)) for k in K]); strip(g,np.c_[e[:,:2],z+.95],np.c_[e2[:,:2],z+.95],'creampaint',.6); strip(g,np.c_[e2[:,:2],z+.95],np.c_[e2[:,:2],z-.4],'creampaint',.5)
+            a=[f3(P2(K[i],v),z[i]) for v in(ws+.03,wn-.02)]; b=[f3(P2(K[i+1],v),z[i]) for v in(ws+.03,wn-.02)]; g.add([a[0],b[0],b[1],a[1]],[[0,1,2,3]],None,I['wallpale'],.35+.3*(i%2)); g.add([b[0],f3(b[0],z[i+1]),f3(b[1],z[i+1]),b[1]],[[0,1,2,3]],None,I['ivorypaint'],.25)
+        for v in(ws+.015,wn-.01): e=np.array([P2(k,v) for k in K]); strip(g,np.c_[e[:,:2],z+.95],np.c_[e[:,:2],z-3.],'ivorypaint',.5); e2=np.array([P2(k,v+(.018 if v<.5 else -.018)) for k in K]); strip(g,np.c_[e[:,:2],z+.95],np.c_[e2[:,:2],z+.95],'ivorypaint',.6); strip(g,np.c_[e2[:,:2],z+.95],np.c_[e2[:,:2],z-.4],'ivorypaint',.5)
         ed=np.array([Q(.20)[int(.89*(n-1))][:2],Q(.07)[int(.90*(n-1))][:2],A[-1][:2]+[.3,-.1],(54.3,6.1),(40.6,24.7),B[-1][:2]+[1.,1.5],B[int(.90*(n-1))][:2],B[int(.80*(n-1))][:2]]); pl=Polygon(ed).buffer(0); deckfill(g,pl,6.95,'wallpale',0.,.3,None); e=ed if area(ed)>0 else ed[::-1]
-        for i in range(len(e)): a,b=e[i],e[(i+1)%len(e)]; L=np.linalg.norm(b-a); g.add([f3(a,-.5),f3(b,-.5),f3(b,6.95),f3(a,6.95)],[[0,1,2,3]],[[(0,-.5),(L,-.5),(L,6.95),(0,6.95)]],I['creampaint'],.5)
+        for i in range(len(e)): a,b=e[i],e[(i+1)%len(e)]; L=np.linalg.norm(b-a); g.add([f3(a,-.5),f3(b,-.5),f3(b,6.95),f3(a,6.95)],[[0,1,2,3]],[[(0,-.5),(L,-.5),(L,6.95),(0,6.95)]],I['ivorypaint'],.5)
         rim=np.array([A[-1][:2]+[.3,-.1],(54.3,6.1),(40.6,24.7)])
-        for a,b in zip(rim[:-1],rim[1:]): bar(g,f3(a,7.35),f3(b,7.35),.35,.9,'creampaint')
+        for a,b in zip(rim[:-1],rim[1:]): bar(g,f3(a,7.35),f3(b,7.35),.35,.9,'ivorypaint')
         return S
     return make(False),make(True),[pt('bangmun',-30.,-23.,9.)]
 def sprig_bush(S,fine,name='bush',mat='leaf2',seed=4):
@@ -344,4 +357,33 @@ def crossed_pavilion(post=1.1):
             q=plus(4.3+o,2.1+o).intersection(rect(-.6,-9,9,9)); q=q if q.geom_type=='Polygon' else max(q.geoms,key=lambda v:v.area); prism(g,np.array(q.exterior.coords)[:-1],-.3,h,'granite')
         [box(g,(4.75+.34*i,0,(.86-.24*i)/2),(.36,1.5,.86-.24*i),0,I['granite'],.4) for i in range(3)]
     return F,N,P
-MAKE=dict(iris_petal=iris_petal,iris_hall=iris_hall,crescent_hall=crescent_hall,palace_garden=palace_garden,crossed_pavilion=crossed_pavilion)
+def mixed_border(ring,seed=5,cell=3.4,spires=(),shrubs=False):
+    """wide bed of summer flowers in drifts of one kind each: red spikes, yellow and orange heads, pink, low green leaves, cushions of tall grass and, at spires [x, y, height], slim evergreens. shrubs: leaves only, knee to hip high"""
+    def make(fine):
+        S=H.Scene(); g=S.g('b'); r=np.random.default_rng(seed); q=Polygon(ring).buffer(0); deckfill(g,q,.07,'duff',0.,.2,None); e=np.array(q.exterior.coords); strip(g,np.c_[e,0*e[:,0]+.12],np.c_[e,0*e[:,0]-.1],'umberboard',.5)
+        # flower, share of flowers among the leaves, leaf, height
+        KIND=[('','box',0,'boxsprig',1.9),('','leaf',0,'leaf2',1.5),('','fern',0,'fern',1.3),('','sprig',0,'azaleasprig',2.1)] if shrubs else [('bloomr','red',.34,'sprig',1.5),('','leaf',0,'leaf2',1.1),('bloomy','yellow',.20,'fern',1.1),('','box',0,'boxsprig',1.),('bloomr','scarlet',.16,'leaf2',1.2),('','sprig',0,'sprig',.9),('bloomp','pink',.26,'fern',1.),('bloomy','gold',.34,'sprig',1.3),('','fern',0,'fern',1.)]
+        for fl,nm,share,leaf_,_ in KIND:
+            m=M(); k=72 if fine else 11
+            for j in range(k):
+                up_=j<share*k; c=np.append(r.uniform(-.42,.42,2),r.uniform(.26,.42) if up_ else r.uniform(.05,.30)); n=np.array([*r.normal(size=2)*.5,1.]); n/=np.linalg.norm(n); u=np.cross(n,(1.,.2,0)); u/=np.linalg.norm(u); v=np.cross(n,u); s=(r.uniform(.045,.075) if up_ else r.uniform(.07,.12))*(1. if fine else 2.6); m.add([c-u*s-v*s,c+u*s-v*s,c+u*s+v*s,c-u*s+v*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I[fl if up_ else leaf_],r.random())
+            S.lib[f'drift{nm}']=('m',m)
+        if len(spires):
+            m=M(); k=420 if fine else 90
+            for _ in range(k): z=r.random()**1.25; a=r.random()*6.28; w=.21*(1-z)**.75*min(1,(z+.03)*9)+.01; c=np.array([np.cos(a)*w,np.sin(a)*w,z*.95+.03]); n=np.array([np.cos(a),np.sin(a),.35])+r.normal(size=3)*.3; n/=np.linalg.norm(n); u=np.cross((0,0,1.),n); u/=np.linalg.norm(u); v=np.cross(n,u); s=r.uniform(.028,.05)*(1 if fine else 2.); m.add([c-u*s-v*s,c+u*s-v*s,c+u*s+v*s,c-u*s+v*s],[[0,1,2,3]],[[(0,0),(1,0),(1,1),(0,1)]],I['boxsprig'],r.random())
+            lathe(m,[(.02,0),(.016,.1)],6,I['bark' if 'bark' in I else 'timber']); S.lib['spire']=('m',m); S.put('spire',[T((x,y,0),rz=x*3.,s=(h*.9,h*.9,h)) for x,y,h in spires])
+        for v,mt in enumerate(('reed','culm')):
+            m=M()
+            for _ in range(70 if fine else 16): a=r.random()*6.28; d=np.array([np.cos(a),np.sin(a),0]); o=np.array([-d[1],d[0],0])*(.010 if fine else .03); b=d*r.uniform(0,.14); h=r.uniform(.6,1.15); k=b+d*h*.22+UP*h*.62; w=b+d*h*r.uniform(.45,.8)+UP*h*r.uniform(.55,.95); m.add(np.array([b-o,b+o,k+o,k-o,w]),[[0,1,2,3],[3,2,4]],[[(0,0),(0,1),(.6,1),(.6,0)],[(.6,0),(.6,1),(1.,.5)]],I[mt],float(r.uniform(.3,1.)))
+            S.lib[f'tuft{v}']=('m',m)
+        x0,y0,x1,y1=q.bounds; n=max(4,int(q.area/cell**2)); C=np.c_[r.uniform(x0,x1,n*2),r.uniform(y0,y1,n*2)]; K=r.integers(0,len(KIND),len(C)); inn=q.buffer(-.35); B={}; st=.62 if fine else 1.1
+        for x in np.arange(x0,x1,st):
+            for y in np.arange(y0,y1,st):
+                p=np.array([x,y])+r.uniform(-.14,.14,2)
+                if not inn.contains(Point(*p)): continue
+                k=K[((C-p)**2).sum(1).argmin()]; nm,sc=KIND[k][1],KIND[k][4]; B.setdefault(f'drift{nm}',[]).append(T((*p,.05),rz=r.random()*6.28,s=(st/.62*.95,st/.62*.95,sc*r.uniform(.8,1.2))))
+                if not shrubs and r.random()<.03*(st/.62)**2: B.setdefault(f'tuft{r.integers(2)}',[]).append(T((*p,.05),rz=r.random()*6.28,s=float(r.uniform(.8,1.5))))
+        for k,v in B.items(): S.put(k,v)
+        S.lib={k:v for k,v in S.lib.items() if k in B or k=='spire' and len(spires)}; return S
+    return make(False),make(True),[]
+MAKE=dict(iris_petal=iris_petal,iris_hall=iris_hall,crescent_hall=crescent_hall,palace_garden=palace_garden,crossed_pavilion=crossed_pavilion,mixed_border=mixed_border)

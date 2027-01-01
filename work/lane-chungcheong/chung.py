@@ -1123,7 +1123,7 @@ def arboretum():
     inside=lambda p:park.contains(LineString(R_(p['line'])).centroid); centre=lambda p:np.array(LineString(R_(p['line'])).centroid.coords[0]); cold=lambda p:(lambda c:(c[1]>-205 and c[0]>60) or c[1]>-98)(centre(p)); allp=[p for k in lines for p in lines[k] if inside(p)]; glass=Point(O).buffer(28).union(unary_union([Polygon(bd[W+'1113226921'])]))
     lane=lambda ps,w:unary_union([LineString(R_(p['line'])).buffer(w) for p in ps] or [Point(0,0).buffer(.1)]); wide={k for k in()}
     grey=unary_union([lane([p for p in allp if cold(p)],1.7),poly((-16,-8),(12,-6),(24,-16),(27,-40),(0,-45),(-35,-43),(-46,-28),(-30,-16)),ln(5.5,(-38,28),(-14,-6)),ln(10,(4,22),(2,-8)),ln(5.,(48,19),(22,-18)),ln(4.6,(98,18),(92,-2),(80,-22),(62,-34)),ln(3.,(-80,4),(-52,-10),(-32,-20)),ln(6.,(-118,-62),(-62,-50),(-32,-42)),
-        ln(8.,(-168,-91),(132,-91)),poly((-25,-93),(-1,-93),(-1,-76),(-25,-78)),ln(5.6,(-14,-94),(-14,-182)),poly((120,-86),(140,-84),(146,-112),(158,-121),(178,-119),(182,-140),(173,-160),(176,-184),(184,-191),(166,-199),(158,-186),(160,-166),(152,-142),(138,-118),(132,-99)),poly((176,-182),(200,-190),(228,-186),(240,-168),(234,-140),(232,-126),(262,-125),(254,-138),(256,-166),(266,-180),(262,-190),(240,-192),(214,-206),(200,-208),(178,-196)).difference(poly((186,-188),(206,-188),(236,-176),(252,-186),(212,-202))),
+        ln(5.2,(-168,-91.5),(132,-91.5)),poly((-25,-93),(-1,-93),(-1,-76),(-25,-78)),ln(5.6,(-14,-94),(-14,-182)),poly((120,-86),(140,-84),(146,-112),(158,-121),(178,-119),(182,-140),(173,-160),(176,-184),(184,-191),(166,-199),(158,-186),(160,-166),(152,-142),(138,-118),(132,-99)),poly((176,-182),(200,-190),(228,-186),(240,-168),(234,-140),(232,-126),(262,-125),(254,-138),(256,-166),(266,-180),(262,-190),(240,-192),(214,-206),(200,-208),(178,-196)).difference(poly((186,-188),(206,-188),(236,-176),(252,-186),(212,-202))),
         ln(9.,(262,-180),(284,-206)),ln(7.,(184,-44),(192,-41),(228,-41),(240,-47)),ln(5.,(168,-43),(186,-46),(186,-70)),poly((280,-98),(316,-94),(316,-103),(280,-103))]).intersection(park).difference(river.buffer(1.))
     tan=unary_union([lane([p for p in allp if not cold(p)],1.65),poly((-95,-262),(-78,-256),(-62,-262),(-74,-280),(-92,-276)),poly((-135,-292),(-112,-288),(-98,-282),(-92,-292),(-104,-300),(-128,-300)),poly((-16,-314),(0,-312),(4,-322),(16,-322),(18,-334),(2,-338),(0,-358),(-6,-358),(-6,-334),(-16,-334)),poly((-152,-372),(-128,-372),(-128,-400),(-152,-400)),poly((-194,-412),(-130,-412),(-130,-446),(-194,-446)),poly((-240,-142),(-220,-142),(-212,-156),(-238,-152)),poly((-330,-322),(-322,-340),(-300,-330),(-312,-318)),poly((-72,-166),(-50,-180),(-56,-182),(-98,-182))]).intersection(park).difference(river.buffer(.8)).difference(grey.buffer(.1))
     road=unary_union([LineString(R_(p['line'])).buffer(3.2) for p in d['paths'] if p['kind']=='service']); apron=poly((-46,-178),(-6,-184),(22,-180),(44,-196),(64,-212),(40,-206),(14,-194),(-10,-200),(-34,-190)); court=Polygon([loc(*q) for q in((-54,-22),(-54,19),(19,21),(26,12),(26,-6),(19,-20),(-19,-22))]); tan=tan.difference(court.buffer(.1)).difference(road)
@@ -1138,9 +1138,9 @@ def arboretum():
                 for w in cut(v.intersection(rect(a,y0-1,b,y1+1))): out+=flat(w,m,**k) if not [h for h in w.interiors if Polygon(h).area>3] else holed(w,m,**k)
         return out
     grey=grey.simplify(.35); tan=tan.simplify(.35); great=poly((2,-97),(122,-97),(134,-106),(146,-122),(156,-146),(157,-170),(148,-184),(120,-196),(92,-204),(68,-198),(44,-184),(14,-176),(4,-160)).buffer(-1.5).buffer(1.5)
-    beds=flat(great,'lawn',up=.05)+holed(grey.difference(road),'greypaver',up=.07)+holed(tan,'pavesand',up=.07)+flat(apron.difference(grey),'asphaltgrey' if False else 'greygravel',up=.06)
+    beds=flat(great,'lawn',up=.05)+holed(grey.difference(road),'parkblock',up=.07)+flat(unary_union([ln(.45,(-166,-93.2),(-20,-93.2)),ln(.45,(-8,-93.2),(128,-93.2)),ln(.45,(-14,-99),(-14,-180))]),'guideblock',up=.09)+holed(tan,'pavesand',up=.07)+flat(apron.difference(grey),'asphaltgrey' if False else 'greygravel',up=.06)
     # 나무
-    rng=np.random.default_rng(2020); tr=[]; busy=unary_union([grey.buffer(1.),tan.buffer(1.),road.buffer(1.2),apron,river.buffer(3.),court.buffer(1.),glass.buffer(5.),great.buffer(-2.),Polygon([(-376,-30),(-300,52),(-243,84),(-118,8),(-160,-62),(-215,-100),(-330,-104)]).buffer(3),*[Polygon(b).buffer(4) for b in bd.values()],Polygon(R_(next(b for b in d['buildings'] if b['osm']==W+'899373339')['ring'])).buffer(9)])
+    rng=np.random.default_rng(2020); tr=[]; busy=unary_union([poly((66,-226),(140,-226),(160,-188),(120,-190),(70,-198)),grey.buffer(1.),tan.buffer(1.),road.buffer(1.2),apron,river.buffer(3.),court.buffer(1.),glass.buffer(5.),great.buffer(-2.),Polygon([(-376,-30),(-300,52),(-243,84),(-118,8),(-160,-62),(-215,-100),(-330,-104)]).buffer(3),*[Polygon(b).buffer(4) for b in bd.values()],Polygon(R_(next(b for b in d['buildings'] if b['osm']==W+'899373339')['ring'])).buffer(9)])
     def put(x,y,kind,k,gap):
         if all((x-a)**2+(y-b)**2>gap*gap for a,b,*_ in tr): tr.append([round(float(x),1),round(float(y),1),kind,round(float(k*(1.42 if kind=='broadleaved' else 1.2)),2)]); return True
     def grove(n,P_,k0,k1,gap,kind='broadleaved',free=True):
@@ -1152,8 +1152,8 @@ def arboretum():
             x,y=rng.uniform(x0,x1),rng.uniform(y0,y1)
             if P_.contains(Point(x,y)) and put(x,y,kind,rng.uniform(k0,k1),gap): n-=1
     c_=lambda x,y,r:Point(x,y).buffer(r); N='needleleaved'
-    grove(46,rect(-30,-172,-18,-97),.42,.62,3.6,N); grove(56,rect(-9,-172,9,-97),.42,.66,3.6,N,False); grove(20,c_(-80,-26,13),.5,.72,4.2,N); grove(18,c_(-98,-46,14),.5,.72,4.4,N); grove(10,c_(-72,-64,10),.45,.6,4.,N); grove(12,c_(-26,10,12),.45,.65,4.5,N); grove(14,c_(58,8,14),.42,.6,4.2); grove(14,c_(26,4,9),.4,.55,4.2); grove(40,rect(-140,-88,-40,-50),.34,.5,5.)
-    grove(18,poly((18,-176),(56,-172),(100,-196),(112,-208),(60,-204)),.36,.56,5.,'broadleaved',False); grove(34,poly((60,-215),(190,-198),(260,-190),(262,-206),(200,-240),(120,-262),(70,-236)),.36,.56,5.); grove(16,poly((186,-190),(206,-190),(236,-178),(250,-186),(212,-201)),.26,.4,4.); grove(26,c_(125,-52,30),.28,.44,5.); grove(40,poly((262,-106),(312,-106),(310,-138),(280,-166),(258,-170)),.26,.44,4.5); grove(26,poly((285,-170),(315,-130),(318,-160),(306,-190),(286,-190)),.3,.5,4.,N)
+    grove(46,rect(-30,-172,-18,-97),.42,.62,3.6,N); grove(56,rect(-9,-172,9,-97),.42,.66,3.6,N,False); grove(20,c_(-80,-22,13),.5,.72,4.2,N); grove(18,c_(-112,-40,13),.5,.72,4.4,N); grove(12,c_(-26,10,12),.45,.65,4.5,N); grove(14,c_(58,8,14),.42,.6,4.2); grove(14,c_(26,4,9),.4,.55,4.2); grove(9,rect(-140,-88,-50,-56),.24,.36,8.)
+    grove(14,poly((18,-180),(56,-178),(74,-196),(50,-200)),.30,.44,5.,'broadleaved',False); [put(x,y,K_,s_,1.5) for x,y,K_,s_ in((121,-195,'broadleaved',.20),(133,-191,'broadleaved',.30),(146,-190,'broadleaved',.28),(152,-183,N,.30),(84,-199,'broadleaved',.16),(140,-205,N,.28))]; grove(34,poly((60,-215),(190,-198),(260,-190),(262,-206),(200,-240),(120,-262),(70,-236)),.36,.56,5.); grove(16,poly((186,-190),(206,-190),(236,-178),(250,-186),(212,-201)),.26,.4,4.); grove(26,c_(125,-52,30),.28,.44,5.); grove(40,poly((262,-106),(312,-106),(310,-138),(280,-166),(258,-170)),.26,.44,4.5); grove(26,poly((285,-170),(315,-130),(318,-160),(306,-190),(286,-190)),.3,.5,4.,N)
     isl=poly((-232,-250),(-215,-212),(-140,-204),(-60,-218),(-40,-245),(-50,-280),(-100,-285),(-130,-292),(-190,-290)); grove(110,isl,.40,.66,5.2,N); grove(70,isl,.36,.58,5.); grove(20,Polygon([loc(*q) for q in((-58,-26),(-58,24),(-54,24),(-54,-26))]),.5,.7,4.5,N)
     grove(150,poly((-30,-250),(20,-252),(110,-320),(190,-330),(235,-290),(235,-350),(180,-420),(80,-370),(10,-365),(-40,-330),(-60,-300)),.36,.6,6.); grove(60,poly((-40,-330),(-20,-300),(60,-340),(100,-350),(10,-362)),.42,.66,5.,N); grove(150,poly((-440,-140),(-340,-150),(-290,-175),(-300,-300),(-440,-330)),.34,.56,6.5); grove(200,poly((-350,-300),(-200,-310),(-150,-350),(-130,-380),(-230,-440),(-360,-440)),.38,.62,5.5); grove(60,poly((-350,-300),(-200,-310),(-210,-400),(-330,-430)),.45,.66,5.5,N); grove(60,poly((230,-215),(340,-250),(300,-330),(410,-420),(300,-440),(260,-360),(250,-260)),.36,.58,6.); grove(40,poly((-60,-330),(-45,-350),(-70,-440),(20,-440),(160,-430),(220,-330),(120,-350),(10,-368)),.34,.55,7.)
     grove(70,poly((-380,-100),(-340,-110),(-240,-136),(-170,-124),(-260,-150),(-360,-190),(-440,-170)),.4,.66,5.5); grove(34,poly((-245,84),(-180,62),(-118,20),(-124,40),(-180,74),(-240,104)),.4,.6,5.)
@@ -1166,16 +1166,25 @@ def arboretum():
                 for s in np.arange(5,g.length,10.):
                     c=g.interpolate(s)
                     if park.contains(c) and not unary_union([grey,tan,river.buffer(2),apron]).contains(c): put(c.x,c.y,'broadleaved',rng.uniform(.40,.56),6.)
-    a=loc(-1.1,.8); tr.append([round(float(a[0]),1),round(float(a[1]),1),N,.50])
+    W_('pine','','spreadpine',loc(-1.3,.7),.72,far=dict(r=4),at=[[0.,0.,0.,40.,1.]],h=2.7,reach=1.9)
     q=np.array([(128.4,-121),(133,-124),(136,-128),(139,-132),(142,-136),(145,-140),(147.5,-144),(150,-148),(152.5,-152),(130,-128),(133.5,-132.5)]); c=q.mean(0); W_('shade','','sunshades',c,.06,far=dict(r=24),spots=[[round(float(x),1),round(float(y),1),0.,float(i*47%360)] for i,(x,y) in enumerate(q-c)],mat='creampaint')
     fl=[]; c=np.array([95.,-91.])
     for i,x in enumerate(np.arange(60,128,7.)):
-        for y0,y1,o in((-97.6,-95.6,0),(-86.2,-84.2,1)):
+        for y0,y1,o in((-96.9,-94.9,0),(-88.1,-86.1,1)):
             if (88<x+3<100 or 108<x+3<118) and o: continue
             fl.append([rr(np.array([(x,y0),(x+6.6,y0),(x+6.6,y1),(x,y1)])-c),('bloomw','bloomv','bloomp')[(i+o)%3]])
-    W_('mums','','flowerbeds',c,.0,far=dict(r=40),beds=fl); c=np.array([100.,-206.]); fl=[[rr(np.array(q,float)-c),m] for q,m in(([(74,-201),(84,-204),(84,-207),(72,-204)],'bloomr'),([(85,-204.5),(97,-206),(97,-209),(85,-207.5)],'bloomy'),([(98,-206),(110,-205),(111,-208),(98,-209.2)],'bloomr'),([(112,-204.5),(122,-201),(124,-203.6),(113,-207.6)],'bloomp'),([(123,-200.5),(134,-196),(136,-198.6),(125,-203.2)],'bloomy'))]; W_('border','','flowerbeds',c,.0,far=dict(r=34),beds=fl,seed=9)
+    W_('mums','','flowerbeds',c,.0,far=dict(r=40),beds=fl)
+    c=np.array([104.,-211.]); W_('border','','mixed_border',c,.0,far=dict(r=36),spires=[[float(x-104),float(y+211),h] for x,y,h in((88,-199.6,3.1),(91,-203,2.3),(92,-202.2,2.0),(107.5,-203.5,3.6),(109,-202.5,2.6),(118,-204,4.6),(119.3,-203,3.4),(131,-199,3.9),(133,-200.5,2.8),(99.5,-208,1.9))],ring=rr(np.array([(70,-203),(84,-201.5),(100,-204),(116,-201),(132,-194.5),(141,-196),(139,-203),(128,-210),(124,-217),(112,-222),(104,-218.5),(96,-217),(86,-213),(74,-210)],float)-c))
+    # 온실과 방문자센터 둘레의 관목 화단, 산책로 가로등
+    open_=lambda g:g.difference(unary_union([grey.buffer(.5),tan.buffer(.5),road.buffer(1.5),glass.buffer(2.),river.buffer(4.)]+[Polygon(b).buffer(1.5) for b in bd.values()]))
+    for k_,(g,sd) in enumerate(((poly((234,-130),(250,-136),(252,-158),(244,-172),(236,-160),(240,-140)),3),(poly((258,-130),(276,-122),(292,-128),(290,-146),(270,-168),(258,-166)),4),(poly((188,-189),(206,-189),(234,-177),(250,-186),(212,-201)),5),(poly((-96,-86),(-44,-86),(-44,-64),(-96,-60)),6),(poly((26,-84),(70,-84),(74,-64),(60,-48),(40,-62)),8),(poly((104,-84),(118,-84),(140,-60),(130,-40),(104,-44)),9))):
+        for j,v in enumerate(cut(open_(g))):
+            if v.area<40: continue
+            v=Polygon(v.exterior).simplify(.4); c=np.array(v.centroid.coords[0]).round(1); W_(f'shrub{k_}{j}','','mixed_border',c,.0,far=dict(r=34),ring=rr(np.array(v.exterior.coords[:-1])-c),seed=sd,cell=4.6,shrubs=True)
+    c=np.array([0.,-91.]); W_('lamps','','lampposts',c,.0,far=dict(r=170),at=[[float(x),y,4.6,0] for x in range(-150,130,28) for y in((-4.3,) if x%56 else (3.4,)) if not -24<x<2]+[[-18.5,float(y),4.6,0] for y in(-22,-48,-74)])
     # 청류지원 물가
     rim=rect(-447,-447,447,447); wet=[g.buffer(1.).buffer(-1.) for g in cut(river.intersection(rim))]; decks=[]; print('water',[(int(g.area),len(g.interiors)) for g in wet])
+    decks.append(dict(ring=rr([loc(*q) for q in((-12.4,-12.9),(12.4,-12.9),(12.4,12.9),(-12.4,12.9))]),z=-1.1,wall='none'))
     for k_,g in enumerate(wet):
         g=g.simplify(.15); pieces=[g]
         decks+=[dict(ring=rr(h.exterior.coords[:-1]),z=WAT,wall='none') for h in ([g] if not g.interiors else cut(unary_union([g])))]
@@ -1184,11 +1193,11 @@ def arboretum():
             while i<n:
                 m=i
                 while m<n and not off[m] and m-i<52: m+=1
-                if m-i>2: p=q[np.arange(i,min(m+1,n+1))%n]; a=p.mean(0); W_(f'bank{k_}{j}{c}','','lakebank',a,WAT,far=dict(r=85),path=[[round(float(x),2),round(float(y),2)] for x,y in p-a],top=round(SH-WAT,2),kind='grass',seed=c+1,reedy=.45); c+=1
+                if m-i>2: p=q[np.arange(i,min(m+1,n+1))%n]; a=p.mean(0); W_(f'bank{k_}{j}{c}','','lakebank',a,WAT,far=dict(r=85),path=[[round(float(x),2),round(float(y),2)] for x,y in p-a],top=round(SH-WAT,2),kind='grass',seed=c+1,reedy=.30); c+=1
                 i=max(m,i+1)
     print('banks',sum('bank' in w['id'] for w in works),'trees',len(tr),'beds',len(beds),'pins',len(pins))
     hall_=lambda id,name,at_,zz,r,**sp:W_(id,name,'hall',at_,zz,turn=-14.9,far=dict(r=r),spec=sp)
-    hall_('ru','솔찬루',loc(-41.,2.5),3.24,14,w=16.6,d=8.4,nx=5,ny=3,roof='pal',paint='plain',floor=3.3,below='OWWWO',front='ODDDO',back='ODDDO',side='OOO',col=6.5,base=.7,over=2.6,orn=2,steps=0,stair=1); hall_('mun','',loc(-22.3,2.5),.70,5,w=3.0,d=1.6,nx=1,ny=1,roof='woo',paint='plain',front='O',back='O',side='W',col=3.0,base=.1,over=1.3,orn=0,steps=0,stair=0)
+    hall_('ru','솔찬루',loc(-41.,2.5),3.24,14,w=16.6,d=8.4,nx=5,ny=3,roof='pal',paint='plain',floor=3.3,below='OWWWO',front='ODDDO',back='ODDDO',side='OOO',col=6.5,base=.7,over=2.6,orn=2,steps=0,stair=1); hall_('mun','',loc(-22.3,2.5),.70,5,w=3.0,d=1.6,nx=1,ny=1,roof='woo',paint='plain',front='O',back='O',side='W',col=3.0,base=.1,over=1.3,orn=1,arms=False,steps=0,stair=0)
     hall_('dang','',(-163.,-423.),.1,15,w=21.,d=7.6,nx=7,ny=2,roof='pal',paint='plain',front='ODDDDDO',back='WWWWWWW',side='W',col=3.0,base=.6,over=1.7,orn=0,steps=0,stair=1)
     gone=[W+k for k in('899373339','1113226921','1204584118','1120298275')]+[p['osm'] for p in allp]
     L=json.load(open('landmarks.json')); k=111320*np.cos(np.radians(LA))
