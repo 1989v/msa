@@ -307,7 +307,7 @@ def trees_lib(S,bamboo=False):
         S.lib['tree4'+('h' if hi else '')]=('m',m)
 def leaf_light(L):
     """crown shading: normals point out of the crown, the inside and underside are darker"""
-    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf','bamboosun','bambooshade')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
+    p=L['p']; lf=np.isin(L['m'],[I[k] for k in('leaf','leaf2','willow','bloomr','bloomp','bloomv','bloomy','bloomw','blossom','frond','redwoodtwig','azaleasprig','boxsprig','pinetuft','blackpine','fern','sprig','palmblade','redblade','pineneedle','bambooleaf','bamboosun','bambooshade','zelkleaf')]); c=np.array([0,0,(p[lf][:,2].min()*1.4+p[lf][:,2].max())/2.4]); ex=np.abs(p[lf]-c).max(0)+1e-6; q=(p-c)/ex; ln=np.linalg.norm(q,axis=1); n=(p-c)/ex**1.3; n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None]; L['n']=np.where(lf[:,None],n,L['n']); up=np.clip(q[:,2]*.5+.5,0,1); L['vs']=np.clip((.16+.84*up)*(.35+.65*np.clip(ln,0,1)**1.5),0,1); L['vg']=np.clip((1-up)*.5*np.clip(ln,0,1),0,1)
     if (np.asarray(L['m'])==I['sprig']).any(): n=.55*L['n']+[0,0,.8]; L['n']=np.where(lf[:,None],n/np.linalg.norm(n,axis=1)[:,None],L['n']); L['vs']=.26+.20*up; L['vg']=.22*(1-up)   # a thin crown lets the light through
 CROWN=((.62,.36,.40),(.62,.31,.38),(.66,.42,.34),(.56,.22,.44),(.62,.16,.40),(.62,.36,.40))  # centre height, half width, half height as a share of the tree height
 HEIGHT=(9.5,12.5,6.8,12.,11.,9.5)
@@ -512,13 +512,14 @@ def far_house(i,w=11.,d=7.5,h=3.4,rise=1.9,o=.5):
     m=M(); a,b=w/2,d/2; q=np.array([(-a,-b),(a,-b),(a,b),(-a,b)]); m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],None,I['white'],.4); m.add([(-a,-b,h),(-a,b,h),(-a,0,h+rise),(a,-b,h),(a,b,h),(a,0,h+rise)],[[0,2,1],[3,4,5]],None,I['white'],.4)
     mt,r=(('sheetroof',.5/16),('claytile',.06),('sheetroof',4.5/16),('sheetroof',1.5/16),('claytile',.18))[i]; z=h-rise*o/b; V=[(-a-o,-b-o,z),(a+o,-b-o,z),(a+o,0,h+rise+.1),(-a-o,0,h+rise+.1),(a+o,b+o,z),(-a-o,b+o,z)]; m.add(V,[[0,1,2,3],[4,5,3,2]],None,I[mt],r); return m
 def suburbs(S,rel,R,cover,n=4200,seed=5,out=4200,towers=True,low=False):
-    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit, or with a distance within which there are none; low: houses of a farming or fishing village under coloured pitched roofs"""
+    """simplified buildings on built-up land outside the detailed square. Without towers for old towns with a height limit, or with a distance within which there are none; n: how many, or [how many, distance between them as a share of the usual]; low: houses of a farming or fishing village under coloured pitched roofs"""
+    n,gap=n if np.ndim(n) else (n,1.)
     r=np.random.default_rng(seed); kinds=[((9,8,6.5),'facade_house',.30),((13,10,11),'facade_brick',.24),((16,12,14),'facade_shop',.24),((26,18,24),'facade_office',.10),((46,12.5,44),'facade_apt',.12)]
     for i,((w,d,h),mt,_) in enumerate(kinds):
         m=M(); q=np.array([(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]); s=np.r_[0,np.cumsum([w,d,w,d])]; m.add(np.r_[np.c_[q,np.full(4,-3.)],np.c_[q,np.full(4,h)]],[[j,(j+1)%4,4+(j+1)%4,4+j] for j in range(4)],[[(s[j],0),(s[j+1],0),(s[j+1],h),(s[j],h)] for j in range(4)],I[mt],.3+.1*i); m.add(np.c_[q,np.full(4,h)],[[0,1,2,3]],None,I['roof_green' if i in(1,2) else 'roof_grey'],.4); S.lib[f'far{i}']=('m',far_house(i) if low else m)
     u=r.random(n*7); d=R+14+(out-R)*u**1.75; a=r.uniform(-np.pi,np.pi,n*7); sq=d/np.maximum(np.abs(np.cos(a)),np.abs(np.sin(a))); x,y=sq*np.cos(a),sq*np.sin(a); x,y=x/np.sqrt(1+0*d),y; ok=(np.maximum(np.abs(x),np.abs(y))>R+12)&(cover.at('built',x,y)>.72)&~rel.laid(x,y); z=edge_z(rel,R,x,y); e=8.; sl=np.hypot(edge_z(rel,R,x+e,y)-z,edge_z(rel,R,x,y+e)-z)/e; w=np.nonzero(ok&(sl<.22))[0]; keep=[]; cell=set()
     for i in w:
-        g=max(17.,17*(np.hypot(x[i],y[i])/R)**.5); c=(int(x[i]//g),int(y[i]//g))
+        g=gap*max(17.,17*(np.hypot(x[i],y[i])/R)**.5); c=(int(x[i]//g),int(y[i]//g))
         if c in cell: continue
         cell.add(c); keep.append(i)
         if len(keep)>=n: break

@@ -268,18 +268,18 @@ def harabi():
         # the ground under the trees
         m=9 if fine else 5; U=[]; keep=np.r_[np.arange(0,len(q)-1,4),len(q)-1]
         for i in range(m+1): f=i/m; xy=R_[-1,:,:2]*(1-f)+c*f; z=BAT[2]+dome(*xy.T); z=np.where(i==0,R_[-1,:,2],np.maximum(z,0)+.5*wave(xy[:,0],xy[:,1],4.,2)*(f<.95)); U.append(np.c_[xy,z])
-        grid(g,np.stack(U)[:,keep],I['duff'],smooth=True,rnd=.4,flip=True)
+        grid(g,np.stack(U)[:,keep],I['underwood'],smooth=True,rnd=.2,flip=True)
         # bushes cover the slope and hang over the top of the cliff, pines stand over them
         thicket(S,fine); r=np.random.default_rng(9); X=[[] for _ in range(3)]; Y=[[] for _ in range(3)]
-        for i in range(0,len(q)-1,int(2.1/cell)): p=R_[-1,i,:2]-o[i]*r.uniform(-.1,.7); s_=r.uniform(1.1,1.9); r.random()<.92 and X[r.choice(3,p=(.20,.20,.60))].append(T((*p,R_[-1,i,2]+.25*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.15))))
+        for i in range(0,len(q)-1,int(2.1/cell)): p=R_[-1,i,:2]-o[i]*r.uniform(-.1,.7); s_=r.uniform(1.1,1.9); r.random()<.92 and X[r.choice(3,p=(.13,.13,.74))].append(T((*p,R_[-1,i,2]+.25*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.15))))
         for i in range(0,len(q)-1,int(1.5/cell)):
             v=r.random(); dn=float(np.interp(wave(q[i:i+1,0],q[i:i+1,1],7.,3)[0],[-.8,.6],[.3,2.9]))*np.interp(abs(ang[i]-6),[10,26],[.15,1.]); s_=r.uniform(1.,1.7)
-            if v<.86: X[r.choice(3,p=(.28,.28,.44))].append(T((*(q[i]+o[i]*(.2-.28*dn*0-.05)),R_[-1,i,2]-dn*r.uniform(.35,1.)),rz=r.random()*6.28,s=(s_,s_,s_*1.05)))
+            if v<.86: X[r.choice(3,p=(.19,.19,.62))].append(T((*(q[i]+o[i]*(.2-.28*dn*0-.05)),R_[-1,i,2]-dn*r.uniform(.35,1.)),rz=r.random()*6.28,s=(s_,s_,s_*1.05)))
         for f_ in(.95,.87,.79,.70):   # rows of bushes down the steep edge of the wood
-            for i in range(int(f_*13)%7,len(q)-1,int((1.9 if fine else 2.9)/cell)): p=c+(q[i]-c)*(f_+r.uniform(-.03,.03)); s_=r.uniform(1.4,2.3)*(1. if fine else 1.3); X[r.choice(3,p=(.22,.22,.56))].append(T((*p,BAT[2]+float(dome(*p))+.05*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
-        for p in scatter(P.buffer(-2.2),2.35 if fine else 3.6,31): s_=r.uniform(1.7,2.7)*(1. if fine else 1.35); X[r.choice(3,p=(.20,.20,.60))].append(T((*p,BAT[2]+float(dome(*p))+.2*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
+            for i in range(int(f_*13)%7,len(q)-1,int((1.9 if fine else 2.9)/cell)): p=c+(q[i]-c)*(f_+r.uniform(-.03,.03)); s_=r.uniform(1.4,2.3)*(1. if fine else 1.3); X[r.choice(3,p=(.14,.14,.72))].append(T((*p,BAT[2]+float(dome(*p))+.05*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
+        for p in scatter(P.buffer(-2.2),2.35 if fine else 3.6,31): s_=r.uniform(1.7,2.7)*(1. if fine else 1.35); X[r.choice(3,p=(.13,.13,.74))].append(T((*p,BAT[2]+float(dome(*p))+.2*s_),rz=r.random()*6.28,s=(s_,s_,s_*r.uniform(.8,1.1))))
         for p in scatter(P.buffer(-4.),5.2,33): d=np.hypot(*(p-c)); r.random()<np.interp(d,[0,14,24],[1.,.8,.35]) and Y[r.integers(3)].append(T((*p,BAT[2]+float(dome(*p))),rz=r.random()*6.28,s=(r.uniform(6.2,8.6)*np.interp(d,[0,10,24],[1.,.95,.75]),)*3))
-        X=unhidden(X,.2)
+        if fine: X=unhidden(X,.14)
         for v in range(3): S.put(f'bush{v}',X[v]); S.put(f'wp{v}',Y[v])
         # blocks standing free at the seaward end of the cliff
         for v in range(4): mm=M(); V,f=block(np.random.default_rng(60+v),1.,(.8,.7,1.)); mm.add(V,f,[np.array([[.95,.12]]*3)]*len(f),I['stackrock'],0.); S.lib[f'slab{v}']=('m',mm)
