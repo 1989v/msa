@@ -11,6 +11,7 @@ import type { CafeDrink, CafeFilters } from "../../api/rankingApi";
 import CafeNearby from "./CafeNearby";
 import CafeNearbyToggle from "./CafeNearbyToggle";
 import { cafeTemperatureCards, type CafeTemperatureControl } from "./cafeTemperatureCards";
+import { cafeMenuGroups } from "./cafeView";
 import CafeCompactRows from "./CafeCompactRows";
 import CafeMilkBrandResults from "./CafeMilkBrandResults";
 import CafeKeywordBrandResults from "./CafeKeywordBrandResults";
@@ -335,7 +336,9 @@ export default function CafeQuickCompare({
   const onlyBrandName = onlyBrand && (brands.data?.find(brand => brand.brandSlug === onlyBrand)?.brandName ?? allRows.find(row => row.brandSlug === onlyBrand)?.brandName);
   const temperatureCards = useMemo(() => cafeTemperatureCards(allRows), [allRows]);
   const visibleRows = useMemo(() => temperatureCards.map(card => card.representative), [temperatureCards]);
-  const page = Math.min(filters.page ?? 0, Math.max(0, Math.ceil(visibleRows.length / size) - 1));
+  // 검색어 없이 나오는 목록도 같은 음료를 한 카드로 묶고, 쪽은 음료 수로 나눈다.
+  const menuGroups = useMemo(() => cafeMenuGroups(visibleRows), [visibleRows]);
+  const page = Math.min(filters.page ?? 0, Math.max(0, Math.ceil(menuGroups.length / size) - 1));
   const matchRows = useMemo(() => [...new Map(baseCandidates.flatMap(brand => brand.variants).filter(row => matchesCafeMilkFilter(row, filters)).map(row => [row.drinkKey, row])).values()], [baseCandidates, filters]);
   const matchCounts = useMemo(() => ({
     all: cafeTemperatureCards(matchRows).length,
@@ -360,7 +363,7 @@ export default function CafeQuickCompare({
   const nameOnly = !!filters.q?.trim() && !narrowed;
   const noResults = catalogue.isSuccess && !visibleRows.length && !milkGrouped;
   const showMatchControls = !brandSearch && !(noResults && !activeMatch) && (!milkGrouped || activeMatch || searching);
-  const pageRows = visibleRows.slice(page * size, (page + 1) * size);
+  const pageRows = menuGroups.slice(page * size, (page + 1) * size).flat();
   // Recipe pagination is URL-backed; it must not change the nearby branch request.
   const nearbyFilterKey = JSON.stringify({ ...filters, page: 0 });
   const nearbyFilters = useMemo(() => JSON.parse(nearbyFilterKey) as CafeFilters, [nearbyFilterKey]);
@@ -1050,6 +1053,7 @@ export default function CafeQuickCompare({
                 singleBrand={onlyBrand && onlyBrandName ? { slug: onlyBrand, name: onlyBrandName } : undefined}
                 onOpen={remember}
                 rows={brandGrouped ? visibleRows : pageRows}
+                menuTotal={brandGrouped ? undefined : menuGroups.length}
                 temperatureCards={temperatureCards}
                 temperatureControl={temperatureControl}
                 minimumRows={visibleRows}
@@ -1079,9 +1083,9 @@ export default function CafeQuickCompare({
                 >
                   이전
                 </button>
-                <span>{page + 1} / {Math.max(1, Math.ceil(visibleRows.length / size))}</span>
+                <span>{page + 1} / {Math.max(1, Math.ceil(menuGroups.length / size))}</span>
                 <button
-                  disabled={(page + 1) * size >= visibleRows.length}
+                  disabled={(page + 1) * size >= menuGroups.length}
                   onClick={() =>
                     setParams(filterParams({ ...filters, page: page + 1 }))
                   }

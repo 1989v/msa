@@ -31,7 +31,7 @@ import { cafeMilkEmptyMessage, cafeKnownMilkLabel } from "./cafeMilkOptions";
 import { cafeResultMatchLabel } from "./cafeSearchMatch";
 import { CafeCompareToggle } from "./CafeCompareSelection";
 import { cafeComparison } from "./cafeComparison";
-import { cafeMetric, metricNames } from "./cafeView";
+import { cafeMenuGroups, cafeMetric, metricNames } from "./cafeView";
 import { searchCafeLocalities, type CafeLocality } from "./cafeLocalities";
 import { nearbyFingerprint, readNearbyBrands } from "./cafeNearbyPreferences";
 import { CafeBrandBadge } from "./CafeArt";
@@ -482,11 +482,12 @@ export default function CafeNearby({
   const [recipePaging, setRecipePaging] = useState({ context: recipeContext, page: 0 });
   const requestedRecipePage = sharedRecipePage ?? (recipePaging.context === recipeContext ? recipePaging.page : 0);
   const recipeSize = filters.size ?? 20;
-  const recipePage = Math.min(requestedRecipePage, Math.max(0, Math.ceil(comparableRecipes.length / recipeSize) - 1));
+  const recipeMenus = useMemo(() => cafeMenuGroups(comparableRecipes), [comparableRecipes]);
+  const recipePage = Math.min(requestedRecipePage, Math.max(0, Math.ceil(recipeMenus.length / recipeSize) - 1));
   const changeRecipePage = (next: number) => { if (onRecipePageChange) onRecipePageChange(next); else setRecipePaging({ context: recipeContext, page: next }); };
   const milkGrouped = !!(filters.verifiedAlternativeMilk || filters.milkOption);
   const ResultRows = milkGrouped ? CafeMilkBrandResults : CafeCompactRows;
-  const recipeRows = comparableRecipes.slice(recipePage * recipeSize, (recipePage + 1) * recipeSize);
+  const recipeRows = recipeMenus.slice(recipePage * recipeSize, (recipePage + 1) * recipeSize).flat();
   useEffect(() => {
     if (!focusStoreKey || !currentResult) return;
     const button = branchButtons.current.get(focusStoreKey);
@@ -626,7 +627,7 @@ export default function CafeNearby({
       {sharedRecipes && milkGrouped && <CafeNearbyNativeMilkResults filters={filters} position={position} radiusKm={radiusKm} onOpen={onOpenDrink} />}
       {sharedRecipes && milkGrouped && !result && <CafeMilkBrandResults filters={filters} nearby rows={[]} basis={filters.basis ?? "serving"} page={requestedRecipePage} size={recipeSize} onPage={changeRecipePage} />}
       {sharedRecipes && result && (nearbyRecipes.rows.length > 0 || milkGrouped) && <section className="cafe-nearby-recipes" aria-label="주변 음료 비교">
-        <ResultRows filters={filters} nearby page={requestedRecipePage} size={recipeSize} onPage={changeRecipePage} rows={milkGrouped ? comparableRecipes : recipeRows} temperatureCards={temperatureCards} temperatureControl={temperatureControl} minimumRows={comparableRecipes} basis={filters.basis ?? "serving"} total={comparableRecipes.length} rankOffset={milkGrouped ? 0 : recipePage * recipeSize} onOpen={onOpenDrink}
+        <ResultRows filters={filters} nearby page={requestedRecipePage} size={recipeSize} onPage={changeRecipePage} rows={milkGrouped ? comparableRecipes : recipeRows} menuTotal={milkGrouped ? undefined : recipeMenus.length} temperatureCards={temperatureCards} temperatureControl={temperatureControl} minimumRows={comparableRecipes} basis={filters.basis ?? "serving"} total={comparableRecipes.length} rankOffset={milkGrouped ? 0 : recipePage * recipeSize} onOpen={onOpenDrink}
           scope={result.comparisonScope === "ALL_ELIGIBLE_NEARBY_RECIPES" ? `반경 ${radiusKm === 0.5 ? "500m" : `${radiusKm}km`} 내 조건 일치 매장 브랜드의 전체 레시피 · 매장 중복 제외 · 판매 여부 미확인` : "현재 불러온 주변 매장 브랜드의 확인 가능한 레시피 · 일부 후보 · 판매 여부 미확인"}
           renderDetails={({ drink }) => {
             const branch = drink && nearbyRecipes.nearest.get(drink.brandSlug);
@@ -634,8 +635,8 @@ export default function CafeNearby({
           }} />
         {!milkGrouped && <nav className="cafe-pagination" aria-label="주변 음료 페이지">
           <button disabled={recipePage === 0} onClick={() => changeRecipePage(recipePage - 1)}>이전</button>
-          <span>{recipePage + 1} / {Math.max(1, Math.ceil(comparableRecipes.length / recipeSize))}</span>
-          <button disabled={(recipePage + 1) * recipeSize >= comparableRecipes.length} onClick={() => changeRecipePage(recipePage + 1)}>다음</button>
+          <span>{recipePage + 1} / {Math.max(1, Math.ceil(recipeMenus.length / recipeSize))}</span>
+          <button disabled={(recipePage + 1) * recipeSize >= recipeMenus.length} onClick={() => changeRecipePage(recipePage + 1)}>다음</button>
         </nav>}
       </section>}
       {!position && (

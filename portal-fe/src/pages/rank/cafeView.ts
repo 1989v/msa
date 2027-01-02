@@ -23,6 +23,19 @@ export const cafeMenuName = (drink: Pick<CafeDrink, 'menuName'> & { sizeLabel?: 
   if (temperature) name = name.replace(temperature, '');
   return name || drink.menuName;
 };
+/** 한 카드로 묶는 음료 이름. 크기와 온도는 이 이름 아래에서 고르고, 디카페인은 카페인이 다른 메뉴라 따로 둔다. */
+export const cafeMenuLabel = (drink: Pick<CafeDrink, 'drinkName' | 'menuName' | 'caffeineStatus'>): string => `${drink.drinkName || drink.menuName}${drink.caffeineStatus === 'DECAF' ? ' · 디카페인' : ''}`;
+export const cafeMenuKey = (drink: Pick<CafeDrink, 'brandSlug' | 'drinkName' | 'menuName' | 'caffeineStatus'>): string => JSON.stringify([drink.brandSlug, cafeMenuLabel(drink)]);
+/** 정렬된 레시피를 브랜드의 음료별로 묶는다. 묶음의 자리와 첫 레시피는 정렬에서 먼저 나온 것을 따른다. */
+export function cafeMenuGroups(rows: CafeDrink[]): CafeDrink[][] {
+  const groups = new Map<string, CafeDrink[]>();
+  for (const row of rows) {
+    const key = cafeMenuKey(row);
+    const group = groups.get(key);
+    if (group) group.push(row); else groups.set(key, [row]);
+  }
+  return [...groups.values()];
+}
 /** Comparison rows carry no serving weight, so a weight-based recipe shows only its size name here. */
 export const recipeSize = (row: Parameters<typeof volumeLabel>[0]) => row.volumeSource === 'WEIGHT_ESTIMATE' ? row.sizeLabel : volumeLabel(row);
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cafeMenuName, caffeineLabel, isCaffeineNone, recipeSize, volumeLabel } from '../cafeView';
+import type { CafeDrink } from '../../../api/rankingApi';
+import { cafeMenuGroups, cafeMenuName, caffeineLabel, isCaffeineNone, recipeSize, volumeLabel } from '../cafeView';
 
 describe('카페인 상태 구분', () => {
   it('없음 필터에는 공식 0과 디카페인만 들어가며 미공개는 제외한다', () => {
@@ -74,4 +75,10 @@ it('drops a leading size and temperature from a menu name only when the same car
   expect(cafeMenuName({ menuName: '(L) HOT 카페 아메리카노', sizeLabel: null, temperature: null })).toBe('(L) HOT 카페 아메리카노');
   expect(cafeMenuName({ menuName: 'HOT 초코', sizeLabel: 'R', temperature: 'ICE' })).toBe('HOT 초코');
   expect(cafeMenuName({ menuName: '아이스크림 라떼', sizeLabel: 'R', temperature: 'ICE' })).toBe('아이스크림 라떼');
+});
+
+it('groups sorted recipes by a brand\'s drink, keeping the first recipe\'s place and decaf apart', () => {
+  const row = (drinkKey: string, patch: Partial<CafeDrink> = {}) => ({ drinkKey, brandSlug: 'a', menuName: '연유라떼 (라지/점보)', drinkName: '연유라떼', caffeineStatus: 'DISCLOSED', ...patch } as CafeDrink);
+  const rows = [row('tea', { menuName: '얼그레이', drinkName: '얼그레이' }), row('large'), row('decaf', { caffeineStatus: 'DECAF' }), row('other-brand', { brandSlug: 'b' }), row('jumbo'), row('unnamed', { drinkName: undefined, menuName: '연유라떼' })];
+  expect(cafeMenuGroups(rows).map(group => group.map(item => item.drinkKey))).toEqual([['tea'], ['large', 'jumbo', 'unnamed'], ['decaf'], ['other-brand']]);
 });

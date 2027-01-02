@@ -473,6 +473,33 @@ it('moves card selection to the retained map and pin selection back to the match
   } finally { HTMLElement.prototype.scrollIntoView = original; }
 });
 
+it('keeps one nearby card per drink with its sizes as options, and counts pages by drink', async () => {
+  const recipe = (drinkKey: string, patch: Partial<import('../../../api/rankingApi').CafeDrink> = {}) => ({ drinkKey, brandSlug: 'a', brandName: 'A', menuName: '연유라떼 (라지/점보)', drinkName: '연유라떼', sugarG: 40, caffeineMg: 20, kcal: 100, caffeineStatus: 'DISCLOSED', temperature: 'ICE', sizeLabel: '라지', volumeMl: 600, cupVolumeMl: 600, volumeSource: 'ROW', checkedAt: '2026-12-06', ...patch } as import('../../../api/rankingApi').CafeDrink);
+  const large = recipe('large'), jumbo = recipe('jumbo', { sizeLabel: '점보', volumeMl: 960, cupVolumeMl: 960, sugarG: 73 }), decaf = recipe('decaf', { menuName: '디카페인 연유라떼 (라지/점보)', caffeineStatus: 'DECAF', sugarG: 41 });
+  const rows = [large, decaf, jumbo];
+  const branch: CafeNearbyBranch = { storeKey: 'branch', brandSlug: 'a', brandName: 'A', displayName: 'A 항동점', address: '항동', latitude: 37.48, longitude: 126.82, distanceM: 50 };
+  vi.mocked(api.searchCafeNearby).mockResolvedValue({ ...empty, totalStores: 1, mapStores: [branch], comparisonMetrics: rows, comparisonDrinks: [large], comparisonScope: 'ALL_ELIGIBLE_NEARBY_RECIPES', brandGroups: [{ brandSlug: 'a', brandName: 'A', branches: [branch], selectedDrink: large, variants: [large] }] });
+  setup({ filters: { q: '연유라떼', size: 1 }, catalogueRows: rows, quickRanking: 'sugar' });
+  await selectPlace();
+  const region = await screen.findByRole('region', { name: '주변 음료 비교' });
+  const table = within(region).getByRole('table');
+  // 라지와 점보는 한 카드의 선택지이고, 디카페인은 다음 쪽의 다른 카드다.
+  expect(Array.from(table.querySelectorAll('a.cafe-compact-name')).map(link => link.getAttribute('href'))).toEqual(['/cafe/drinks/large?basis=serving']);
+  const choice = within(table).getByRole('combobox', { name: 'A 연유라떼 (라지/점보) 레시피 선택' }) as HTMLSelectElement;
+  expect([...choice.options].map(option => option.textContent)).toEqual(['ICE · 라지 · 600ml', 'ICE · 점보 · 960ml']);
+  expect(within(region).getByText('현재 조건의 레시피 3개')).toBeInTheDocument();
+  const pagination = within(region).getByRole('navigation', { name: '주변 음료 페이지' });
+  expect(within(pagination).getByText('1 / 2')).toBeInTheDocument();
+  fireEvent.change(choice, { target: { value: choice.options[1].value } });
+  await waitFor(() => expect(table.querySelector('a.cafe-compact-name')).toHaveAttribute('href', '/cafe/drinks/jumbo?basis=serving'));
+  expect(within(table).getByLabelText('표시 순서 1')).toBeInTheDocument();
+  fireEvent.click(within(pagination).getByRole('button', { name: '다음' }));
+  expect(within(region).getByRole('table').querySelector('a.cafe-compact-name')).toHaveAttribute('href', '/cafe/drinks/decaf?basis=serving');
+  expect(within(region).getByLabelText('표시 순서 2')).toBeInTheDocument();
+  expect(within(region).queryByRole('combobox')).toBeNull();
+  expect(within(pagination).getByRole('button', { name: '다음' })).toBeDisabled();
+});
+
 it.each([390, 1440])('shows the map before shared recipe cards with full-scope minima, distinct pagination and visible nearest-map actions at width %i', async width => {
   vi.stubGlobal('innerWidth', width);
   const style = document.createElement('style'); style.textContent = pageCss + nearbyCss; document.head.append(style);
@@ -489,7 +516,7 @@ it.each([390, 1440])('shows the map before shared recipe cards with full-scope m
     const table = within(region).getByRole('table');
     expect(Array.from(table.querySelectorAll('a.cafe-compact-name')).map(link => link.getAttribute('href'))).toEqual(['/cafe/drinks/first?basis=serving', '/cafe/drinks/second?basis=serving']);
     expect(within(table).queryByRole('img', { name: '당류 최저' })).not.toBeInTheDocument();
-    expect(within(region).getByText('현재 조건의 메뉴 3개')).toBeInTheDocument();
+    expect(within(region).getByText('현재 조건의 레시피 3개')).toBeInTheDocument();
     const mapAction = within(region).getAllByRole('button', { name: 'A 항동점 지도에서 보기' })[0];
     expect(mapAction).toBeVisible();
     expect(getComputedStyle(mapAction.closest('.cafe-compact-secondary')!).display).toBe('block');
@@ -531,7 +558,7 @@ it('joins nearby temperatures before paging, keeps exact ICE actions and avoids 
   render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Harness /></QueryClientProvider></MemoryRouter>);
   await selectPlace();
   const region = await screen.findByRole('region', { name: '주변 음료 비교' });
-  expect(within(region).getByText('현재 조건의 메뉴 2개')).toBeInTheDocument();
+  expect(within(region).getByText('현재 조건의 레시피 2개')).toBeInTheDocument();
   const calls = vi.mocked(api.searchCafeNearby).mock.calls.length;
   fireEvent.click(within(region).getByRole('button', { name: 'ICE' }));
   await waitFor(() => expect(within(region).getByRole('button', { name: 'ICE' })).toHaveAttribute('aria-pressed', 'true'));

@@ -78,6 +78,10 @@
   .cafe-compact-brand, .cafe-compact-brand:first-child { padding: 1rem 3.25rem 1rem 2.5rem; border: 0; border-bottom: 1px solid var(--cafe-line); border-radius: 0; background: transparent; }
   .cafe-compact-row { grid-template-columns: minmax(15rem, 1fr) repeat(3, minmax(5rem, .38fr)); gap: .75rem; align-items: center; }
   .cafe-compact-identity { grid-column: auto; padding: 0; }
+  /* 표에서는 크기·온도 선택을 음료 이름 바로 아래에 두고, 수치 칸은 두 줄 높이로 옆에 둔다. */
+  .cafe-compact-table > .cafe-compact-brand .cafe-card-variant-control { grid-column: 1; grid-row: 2; align-self: start; margin-block-end: 0; }
+  .cafe-compact-table > .cafe-compact-brand .cafe-compact-row:has(> .cafe-card-variant-control) > .cafe-compact-identity { align-self: end; }
+  .cafe-compact-table > .cafe-compact-brand .cafe-compact-row:has(> .cafe-card-variant-control) > .cafe-compact-metric { grid-row: 1 / span 2; }
   .cafe-compact-name { padding: 0; gap: .75rem; }
   .cafe-compact-name > span:last-child > span { font-size: 1rem; }
   .cafe-compact-name small { font-size: .875rem; }

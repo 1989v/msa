@@ -296,3 +296,29 @@ it('keeps one card for a menu whose name carries its size and temperature, and a
   // 선택지를 바꿔도 같은 선택 상자에 초점이 남는다.
   expect(within(rail).getByRole('combobox', { name: 'A브랜드 초콜릿 레시피 선택' })).toHaveFocus();
 });
+it('lists a brand with one card per drink, keeps its sizes as options on that card and pages by drink', async () => {
+  const large = recipe('large', { menuName: '연유라떼 (라지/점보)', drinkName: '연유라떼', sizeLabel: '라지', sugarG: 40 });
+  const jumbo = recipe('jumbo', { menuName: '연유라떼 (라지/점보)', drinkName: '연유라떼', sizeLabel: '점보', sugarG: 73 });
+  const decaf = recipe('decaf', { menuName: '디카페인 연유라떼 (라지/점보)', drinkName: '연유라떼', sizeLabel: '라지', caffeineStatus: 'DECAF', sugarG: 41 });
+  const tea = recipe('tea', { menuName: '얼그레이', drinkName: '얼그레이', sugarG: 0 });
+  const all = [large, jumbo, decaf, tea];
+  vi.mocked(api.fetchCafeDrinks).mockResolvedValue({ content: all, totalElements: 4, page: 0, size: 200, brandGroups: [{ brandSlug: 'a', brandName: 'A브랜드', menus: [{ brandSlug: 'a', brandName: 'A브랜드', representative: large, variants: all }] }] });
+  setup('/cafe?brand=a&sort=sugar&size=2');
+  const table = await screen.findByRole('table');
+  // 당류 낮은 순: 얼그레이, 연유라떼(라지 40 · 점보 73), 디카페인 연유라떼. 점보는 자기 자리에 따로 나오지 않는다.
+  expect(Array.from(table.querySelectorAll('a.cafe-compact-name')).map(link => link.getAttribute('href'))).toEqual(['/cafe/drinks/tea?basis=serving', '/cafe/drinks/large?basis=serving']);
+  expect(within(table).getAllByLabelText(/^표시 순서 /).map(rank => rank.textContent)).toEqual(['1', '2']);
+  expect(screen.getByText('음료 3개')).toBeInTheDocument();
+  expect(screen.getByText('현재 조건의 레시피 4개')).toBeInTheDocument();
+  const choice = within(table).getByRole('combobox', { name: 'A브랜드 연유라떼 (라지/점보) 레시피 선택' }) as HTMLSelectElement;
+  expect([...choice.options].map(option => option.textContent)).toEqual(['ICE · 라지 · 용량 미표시', 'ICE · 점보 · 용량 미표시']);
+  const pagination = screen.getByRole('navigation', { name: '빠른 비교 페이지' });
+  expect(within(pagination).getByText('1 / 2')).toBeInTheDocument();
+  choice.focus();
+  fireEvent.change(choice, { target: { value: choice.options[1].value } });
+  await waitFor(() => expect(table.querySelectorAll('a.cafe-compact-name')[1]).toHaveAttribute('href', '/cafe/drinks/jumbo?basis=serving'));
+  expect(within(table).getByRole('combobox', { name: 'A브랜드 연유라떼 (라지/점보) 레시피 선택' })).toHaveFocus();
+  fireEvent.click(within(pagination).getByRole('button', { name: '다음' }));
+  await waitFor(() => expect(screen.getByRole('table').querySelector('a.cafe-compact-name')).toHaveAttribute('href', '/cafe/drinks/decaf?basis=serving'));
+  expect(within(screen.getByRole('table')).getByLabelText('표시 순서 3')).toBeInTheDocument();
+});
