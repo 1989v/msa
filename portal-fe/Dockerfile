@@ -114,6 +114,7 @@ COPY --from=builder /static-layers/games-duel-defense /usr/share/nginx/html
 COPY --from=builder /static-layers/games-infinity-step /usr/share/nginx/html
 COPY --from=builder /static-layers/games-ranger-outpost /usr/share/nginx/html
 COPY --from=builder /static-layers/games-sheath-watch /usr/share/nginx/html
+COPY --from=builder /static-layers/games-sword-and-talisman /usr/share/nginx/html
 COPY --from=builder /static-layers/games-twin-banner-defense /usr/share/nginx/html
 COPY --from=builder /static-layers/games-rest-0 /usr/share/nginx/html
 COPY --from=builder /static-layers/games-rest-1 /usr/share/nginx/html
