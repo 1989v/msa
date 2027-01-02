@@ -31,6 +31,10 @@ spec:
                 secretKeyRef:
                   name: mysql-root
                   key: MYSQL_ROOT_PASSWORD
+            # glibc 는 접속 스레드마다 malloc 아레나를 늘리고(코어 × 8 개까지) free 한 메모리를 거기 쥐고 있다.
+            # 접속이 많은 이 인스턴스는 저장 데이터와 상관없이 그 몫으로 메모리 한도까지 차오른다.
+            - name: MALLOC_ARENA_MAX
+              value: "2"
           args:
             - --character-set-server=utf8mb4
             - --collation-server=utf8mb4_unicode_ci
