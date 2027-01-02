@@ -1,3 +1,4 @@
+<!-- source: portal-fe/public/games/deadline/ -->
 # 데드라인 — 새로 만드는 판
 
 이전 판의 설계는 `docs/specs/2026-08-17-deadline-design.md` 에 있다. 세계와 규칙의 뼈대만 이어받고 코드는 쓰지 않는다.
