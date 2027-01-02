@@ -1,0 +1,14 @@
+# search 의 힙 상한을 직접 준다. 퍼센트(60% = 447MiB)로 두면 힙 밖(메타스페이스 · 코드 캐시 · 네이티브,
+# 약 370MiB)과 합쳐 한도 768Mi 를 넘는다. 전체 GC 뒤에 남는 데이터는 100MiB 안팎이라 320MiB 로 충분하다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xmx320m"

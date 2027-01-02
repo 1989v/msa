@@ -144,6 +144,7 @@ gateway 로 proxy 한다 → FE 코드는 same-origin `/api/*` 호출 유지, CO
 
 JVM heap 보정: `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=60.0` 전 백엔드 주입 →
 512Mi 컨테이너 = ~300Mi heap, 384Mi 컨테이너 = ~230Mi heap. nginx 는 변수 무시.
+힙 밖 메모리가 큰 content 와 search 는 퍼센트 대신 `-Xmx` 로 상한을 직접 준다(`patches/content-malloc-arena.yaml` · `patches/search-heap.yaml`).
 
 **메모리 한도 합산 — always-on 기준 (CronJob 별도):**
 
