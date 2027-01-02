@@ -1,0 +1,22 @@
+{
+  "settings": {
+    "index": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "storeKey": { "type": "keyword" },
+      "brandSlug": { "type": "keyword" },
+      "brandName": { "type": "keyword", "index": false, "doc_values": false },
+      "storeName": { "type": "keyword", "index": false, "doc_values": false },
+      "branchName": { "type": "keyword", "index": false, "doc_values": false },
+      "address": { "type": "keyword", "index": false, "doc_values": false },
+      "location": { "type": "geo_point" },
+      "areaCode": { "type": "keyword" },
+      "missingRounds": { "type": "integer", "index": false, "doc_values": false }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# 수집 파드 안에서 저장만 맡는 실행(ADR-0124). 수집기가 같은 파드의 localhost 로 부른다.
+server:
+  # 파드 밖에서는 닿지 않게 한다.
+  address: 127.0.0.1
+
+# 이 자동 구성이 스케줄러를 켠다. content 는 아웃박스를 쓰지 않으므로 꺼도 달라지는 것이 없다.
+outbox:
+  polling:
+    enabled: false

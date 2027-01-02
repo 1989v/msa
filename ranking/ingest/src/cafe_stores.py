@@ -185,6 +185,16 @@ def collect(fetch, budget=1000, categories=CATEGORIES):
  if not projected: raise ValueError('No target stores; preserving previous snapshot')
  return projected, totals
 
+def _store(path, body):
+ # A nationwide replace or reindex is one request; it takes minutes, not seconds.
+ return ranking_client._post(path, body, timeout=900)
+
+def index_only():
+ """Rebuild the nearby index from the stored snapshot, without calling the public source again."""
+ _store('/internal/ranking/cafe/stores/index', {})
+ print('[RANKING] Cafe store index rebuilt from the stored snapshot')
+ return 0
+
 def run(fetch=None, send=None, areas=None, source_as_of=None):
  key = os.environ.get('SOHO_API_KEY') or os.environ.get('DATA_GO_KR_KEY')
  if not key and fetch is None:
@@ -214,12 +224,16 @@ def run(fetch=None, send=None, areas=None, source_as_of=None):
   snapshot = dict(version=now.replace(':','-').replace('+','-'), complete=True, sourceAsOf=source_date.isoformat() if source_date else None,
    fetchedAt=now, mappingRuleVersion=RULE_VERSION, sourceTotal=total, receivedTotal=total,
    stores=stores, areas=areas or [])
+  send = send or _store
   step = 'publish'
-  (send or ranking_client._post)('/internal/ranking/cafe/stores/bulk', snapshot)
+  send('/internal/ranking/cafe/stores/bulk', snapshot)
+  step = 'index'
+  send('/internal/ranking/cafe/stores/index', {})
  except Exception as error:
   # urllib exceptions can include authentication URL: log the step, the exception type and an HTTP status, never the message.
   status = f' {error.code}' if isinstance(error, HTTPError) else ''
-  print(f'[RANKING] Cafe store batch rejected at {step} ({type(error).__name__}{status}); previous complete snapshot retained')
+  kept = 'snapshot saved, previous index retained; rerun with --index-only' if step == 'index' else 'previous complete snapshot retained'
+  print(f'[RANKING] Cafe store batch rejected at {step} ({type(error).__name__}{status}); {kept}')
   return 1
  print(f'[RANKING] Cafe store snapshot published: {len(stores)} candidates, {total} source rows')
  return 0
@@ -228,7 +242,9 @@ def main(argv=None):
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--areas', type=Path, help='Reviewed official legal-area codes and center-source manifest, never inferred store centroid')
  parser.add_argument('--source-as-of', help='Verified SOHO dataset release date (YYYY-MM-DD), never the collection date')
+ parser.add_argument('--index-only', action='store_true', help='Rebuild the nearby index from the stored snapshot only')
  args=parser.parse_args(argv)
+ if args.index_only: return index_only()
  return run(areas=json.loads(args.areas.read_text()) if args.areas else None, source_as_of=args.source_as_of or os.environ.get('SOHO_SOURCE_AS_OF'))
 
 if __name__ == '__main__':

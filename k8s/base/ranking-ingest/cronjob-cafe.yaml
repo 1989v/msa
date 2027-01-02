@@ -7,6 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: ranking-ingest
     app.kubernetes.io/part-of: commerce-platform
+    kgd.io/writer: content
 spec:
   # Nearby search turns itself off when the snapshot is older than 90 days, so this must keep running.
   # The collector never enables ranking.cafe.nearby-verified itself.
@@ -34,7 +35,7 @@ spec:
               command: ["python", "-m", "src.cafe_stores"]
               env:
                 - name: RANKING_API
-                  value: "http://content:8097"
+                  value: "http://localhost:8097"
                 - name: SOHO_API_KEY
                   valueFrom:
                     secretKeyRef:

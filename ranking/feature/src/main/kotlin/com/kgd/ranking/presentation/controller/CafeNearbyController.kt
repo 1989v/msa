@@ -3,6 +3,7 @@ package com.kgd.ranking.presentation.controller
 import com.kgd.common.response.ApiResponse
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.application.cafe.usecase.*
+import org.springframework.context.annotation.Profile
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.core.Ordered
@@ -21,10 +22,13 @@ class CafeNearbyController(private val nearby: GetCafeNearbyUseCase) {
         finally { inFlight.release() }
     }
 }
+/** 수집 파드 안에서만 열린다. 사용자 요청을 받는 서버에는 이 주소가 없다. */
+@Profile("ingest")
 @RestController
 @RequestMapping("/internal/ranking/cafe/stores")
-class CafeStoreInternalController(private val sync: SyncCafeStoresUseCase) {
+class CafeStoreInternalController(private val sync: SyncCafeStoresUseCase, private val index: IndexCafeStoresUseCase) {
     @PostMapping("/bulk") fun bulk(@RequestBody request: CafeStoreSnapshot) = ApiResponse.success(mapOf("received" to sync.sync(request)))
+    @PostMapping("/index") fun index() = ApiResponse.success(mapOf("indexed" to index.index()))
 }
 
 /** Never forward a parser, validation or persistence exception (which may carry request values). */

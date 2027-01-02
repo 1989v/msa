@@ -4,3 +4,5 @@ namespace: commerce
 resources:
   - cronjob-gas.yaml
   - cronjob-cafe.yaml
+components:
+  - ../../components/content-writer

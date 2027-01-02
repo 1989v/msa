@@ -7,10 +7,13 @@ import com.querydsl.jpa.impl.JPAQueryFactory
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.context.event.ApplicationReadyEvent
+import org.springframework.context.annotation.Profile
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import java.util.concurrent.CompletableFuture
 
+/** 기동할 때 한 번 빈 검색 행을 채운다. 사용자 서버가 맡고, 수집 파드는 하지 않는다. */
+@Profile("!ingest")
 @Component
 class MarketSearchBackfill(
     @Qualifier("placeJpaQueryFactory") private val factory: JPAQueryFactory,

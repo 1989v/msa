@@ -20,6 +20,8 @@ dependencies {
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.data.redis)
     implementation(libs.spring.boot.starter.validation)
+    // 카페 매장 주변 찾기 색인. 클라이언트 빈은 호스트(content)가 만든다.
+    implementation(libs.opensearch.java)
     implementation(libs.kotlin.logging)
     // ADR-0093 ②b — 전용 스키마(ranking_db). ScopedFlywayMigrator 가 돌린다.
     implementation("org.flywaydb:flyway-core")

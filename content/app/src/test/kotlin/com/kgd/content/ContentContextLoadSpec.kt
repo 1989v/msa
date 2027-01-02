@@ -101,6 +101,12 @@ class ContentContextLoadSpec(
             )
         }
 
+        Then("정기 작업은 돌고, 수집 데이터를 저장하는 주소는 열지 않는다 (ADR-0124)") {
+            ctx.getBeansOfType(org.springframework.scheduling.config.ScheduledTaskHolder::class.java).values
+                .flatMap { it.scheduledTasks }.isNotEmpty().shouldBeTrue()
+            ctx.getBeanNamesForType(com.kgd.ranking.presentation.controller.CafeStoreInternalController::class.java).size shouldBe 0
+        }
+
         Then("두 도메인의 컨트롤러가 전부 빈으로 등록된다") {
             // scanBasePackages 에서 패키지를 빠뜨리면 컨텍스트는 멀쩡히 뜨고 Flyway 도 돌지만
             // 그 도메인의 API 만 조용히 404 가 된다 — 기동 실패가 아니라 배포 후에야 드러난다.
@@ -286,6 +292,7 @@ class ContentContextLoadSpec(
                 override fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, limit: Int) =
                     listOf("coffeebean", "mega", "compose", "ediya").map { brand -> CafeStoreRecord(brand, brand, brand, brand, null, "서울", 37.5, 127.0, "1100000000", "CONFIRMED", emptyMap()) }
                 override fun storeCounts() = emptyMap<String, Long>()
+                override fun visibleAfter(storeKey: String, limit: Int): List<CafeStoreRecord> = error("read-only fixture")
                 override fun replace(snapshot: CafeStoreSnapshot): Int = error("read-only fixture")
             }
             val nearby = CafeNearbyService(storeFixture, ctx.getBean(CafeDrinkRepositoryPort::class.java), true)

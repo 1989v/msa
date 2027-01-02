@@ -1,0 +1,11 @@
+# ADR-0124 — 수집 파드 안에 저장 컨테이너를 함께 띄운다.
+#
+# 라벨 `kgd.io/writer: content` 가 붙은 CronJob 에 content 이미지를 사이드카로 넣는다.
+# 수집기는 http://localhost:8097 로 저장·색인을 부르고, 사용자 요청을 받는 content 서버는 이 일을 하지 않는다.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - path: writer.yaml
+    target:
+      kind: CronJob
+      labelSelector: "kgd.io/writer=content"

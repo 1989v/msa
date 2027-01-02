@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: placeholder
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          initContainers:
+            - name: writer
+              image: commerce/content:latest
+              imagePullPolicy: IfNotPresent
+              # Always 인 초기화 컨테이너는 사이드카다. startupProbe 를 통과한 뒤에 수집기가 뜨고,
+              # 수집기가 끝나면 함께 내려가 Job 이 완료된다.
+              restartPolicy: Always
+              env:
+                - name: SPRING_PROFILES_ACTIVE
+                  value: "kubernetes,ingest"
+                - name: JAVA_TOOL_OPTIONS
+                  value: "-Xmx512m"
+                # glibc 가 비운 메모리를 붙들고 있지 않게 한다.
+                - name: MALLOC_ARENA_MAX
+                  value: "2"
+                - name: OPENSEARCH_URIS
+                  value: "http://opensearch:9200"
+                - name: KAFKA_BOOTSTRAP_SERVERS
+                  value: "kafka:9092"
+                - name: GAME_DB_MASTER
+                  value: "mysql-code-dictionary-master:3306"
+                - name: GAME_DB_REPLICA
+                  value: "mysql-code-dictionary-master:3306"
+                # 저장에는 쓰지 않지만 이 키가 없으면 content 가 뜨지 않는다(ADR-0092).
+                - name: GAME_HMAC_SECRET
+                  valueFrom:
+                    secretKeyRef: { name: game-hmac, key: secret }
+              # 127.0.0.1 로만 열려 있어 httpGet 프로브는 닿지 않는다.
+              startupProbe:
+                exec:
+                  command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8097/actuator/health/readiness"]
+                initialDelaySeconds: 15
+                periodSeconds: 3
+                timeoutSeconds: 5
+                failureThreshold: 60
+              resources:
+                requests: { cpu: 100m, memory: 384Mi }
+                limits: { memory: 1Gi }

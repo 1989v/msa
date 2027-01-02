@@ -25,7 +25,7 @@ python3 -m src.main --job=gas-boards      # 적재분으로 보드 스냅샷 생
 |---|---|---|
 | `OPINET_API_KEY` | — | 오피넷 무료 API 키. 인증 파라미터는 `code` 다. 없으면 `--file` 경로만 동작 |
 | `OIL_API_BASE` | `https://www.opinet.co.kr/api` | 원천 주소 |
-| `RANKING_API` | `http://code-dictionary:8089` | 적재 대상 |
+| `RANKING_API` | `http://code-dictionary:8089` | 적재 대상. 카페 매장은 같은 파드의 저장 컨테이너 `http://localhost:8097` (ADR-0124) |
 
 ## 검증
 

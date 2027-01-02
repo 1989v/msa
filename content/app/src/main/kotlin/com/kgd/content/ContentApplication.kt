@@ -3,7 +3,7 @@ package com.kgd.content
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan
 import org.springframework.boot.runApplication
-import org.springframework.scheduling.annotation.EnableScheduling
+import org.springframework.context.annotation.Import
 
 // ADR-0093: content 모듈러 모놀리스 — 사람에게 보여 주는 것, 서브도메인으로 공개되는 도메인.
 // place(관광지·지리 SSOT) + game(게임 플랫폼) + ranking(리더보드) + blog(블로그 플랫폼). 도메인별 datasource/EMF/TM 은 각 feature 의 설정이 배선한다
@@ -22,7 +22,7 @@ import org.springframework.scheduling.annotation.EnableScheduling
 // 로 하던 것을 패키지 스캔으로 바꿨다 — 클래스를 import 하면 합성 루트가 남의 도메인을
 // 부르는 것이 되어 교차 import 게이트(ADR-0083 ⑦)에 걸린다. 빠지면 시드 설정이 안 붙는다.
 @ConfigurationPropertiesScan(basePackages = ["com.kgd.place"])
-@EnableScheduling // game 주간 트렌딩 리셋 등 경량 스케줄
+@Import(ContentSchedulingConfig::class) // 스캔 범위에 com.kgd.content 가 없다
 class ContentApplication
 
 fun main(args: Array<String>) {

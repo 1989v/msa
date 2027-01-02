@@ -72,13 +72,30 @@ class CafeStoreTests(unittest.TestCase):
   def refuse(*_): raise HTTPError('https://internal.example/secret-key',400,'secret-key',{},None)
   text=said(fetch=lambda cat,page:(1,[self.row(sid=cat)]),send=refuse)
   self.assertIn('rejected at publish (HTTPError 400)',text); self.assertNotIn('secret-key',text)
- def test_complete_snapshot_only_one_write_and_unknown_date(self):
+ def test_index_failure_says_the_snapshot_was_saved_and_how_to_resume(self):
+  import io
+  from contextlib import redirect_stdout
+  paths=[]
+  def index_down(path,body):
+   paths.append(path)
+   if path.endswith('/index'): raise OSError('down')
+  out=io.StringIO()
+  with redirect_stdout(out): self.assertEqual(1,c.run(fetch=lambda cat,page:(1,[self.row(sid=cat)]),send=index_down))
+  self.assertEqual(['/internal/ranking/cafe/stores/bulk','/internal/ranking/cafe/stores/index'],paths)
+  self.assertIn('rejected at index (OSError); snapshot saved, previous index retained; rerun with --index-only',out.getvalue())
+ def test_index_only_does_not_touch_the_public_source(self):
+  paths=[]
+  with patch.object(c,'urlopen',side_effect=AssertionError('no source call')), patch.object(c.ranking_client,'_post',side_effect=lambda path,body,timeout:paths.append(path)):
+   self.assertEqual(0,c.main(['--index-only']))
+  self.assertEqual(['/internal/ranking/cafe/stores/index'],paths)
+ def test_complete_snapshot_is_one_write_then_one_index_and_unknown_date(self):
   calls=[]
-  self.assertEqual(0,c.run(fetch=lambda cat,page:(1,[self.row(sid=cat)]),send=lambda path,body:calls.append(body)))
-  self.assertEqual(1,len(calls));self.assertIsNone(calls[0]['sourceAsOf']);self.assertEqual(2,len(calls[0]['stores']))
+  self.assertEqual(0,c.run(fetch=lambda cat,page:(1,[self.row(sid=cat)]),send=lambda path,body:calls.append((path,body))))
+  self.assertEqual(['/internal/ranking/cafe/stores/bulk','/internal/ranking/cafe/stores/index'],[path for path,_ in calls])
+  self.assertIsNone(calls[0][1]['sourceAsOf']);self.assertEqual(2,len(calls[0][1]['stores']))
  def test_normal_cli_uses_bundled_centers_without_areas_argument(self):
   calls=[]
-  with patch.dict('os.environ',{'SOHO_API_KEY':'test-key'},clear=True), patch.object(c,'discover_categories',return_value=c.CATEGORIES), patch.object(c,'http_page',side_effect=lambda key,cat,page:(1,[self.row(sid=cat)])), patch.object(c.ranking_client,'_post',side_effect=lambda path,body:calls.append(body)):
+  with patch.dict('os.environ',{'SOHO_API_KEY':'test-key'},clear=True), patch.object(c,'discover_categories',return_value=c.CATEGORIES), patch.object(c,'http_page',side_effect=lambda key,cat,page:(1,[self.row(sid=cat)])), patch.object(c.ranking_client,'_post',side_effect=lambda path,body,timeout:calls.append(body)):
    self.assertEqual(0,c.main([]))
   codes={a['code'] for a in calls[0]['areas']}
   self.assertEqual({'1100000000','1168000000'},codes)
