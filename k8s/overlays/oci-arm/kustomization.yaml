@@ -429,7 +429,7 @@ images:
     newTag: f5ac03c
   - name: commerce/content
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/content
-    newTag: eb028cc
+    newTag: 7c878d4
   - name: commerce/engagement
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/engagement
     newTag: f5ac03c
@@ -441,7 +441,7 @@ images:
     newTag: 184c35b
   - name: commerce/place-ingest
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/place-ingest
-    newTag: 3ac10cd
+    newTag: 7c878d4
   - name: commerce/portal-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/portal-fe
     newTag: eb028cc
