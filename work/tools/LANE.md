@@ -124,3 +124,10 @@
 - 굽기와 촬영은 `run_in_background` 로 띄우고 결과를 로그 파일에 쓴 뒤, 끝났다는 알림을 받고 파일을 읽는다.
 - 셰이더에 재질 번호 범위를 적을 때는 위아래를 모두 적는다. 위가 열려 있으면 다른 갈래의 새 재질까지 잡힌다.
 - 점으로 섞는 표현은 `uShot` 을 써서 그릴 때마다 점 자리가 바뀌게 한다. 안 그러면 정지 화면에 점무늬가 남는다.
+
+## 갈래를 다시 열 때
+갈래의 체크아웃과 `work-<이름>` 은 지웠다. 브랜치 `lane/<이름>`, 사진과 기록(`lane-<이름>/`), 원격 사본 `diorama/lane-<이름>` 은 남아 있다.
+1. `git -C ~/IdeaProjects/msa worktree add ~/IdeaProjects/msa-diorama-<이름> lane/<이름>` 을 하고 그 안에서 `git merge lane/all` 을 한다.
+2. 무시 파일은 본 체크아웃에서 복사한다: `portal-fe/node_modules`, `portal-fe/scripts/diorama/` 의 `sc`, `uvm.json`.
+3. `cp -cR ~/.cache/msa-diorama/work ~/.cache/msa-diorama/work-<이름>` 으로 굽기 폴더를 만든다. `-c` 는 디스크를 거의 더 쓰지 않는다.
+4. 검수용 크롬 프로필(`lane-<이름>/prof.*`)은 촬영이 끝나면 지워도 된다.

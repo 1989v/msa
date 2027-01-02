@@ -5,7 +5,7 @@
 # The scripts that write the regions and sites lie outside the repository; they go along in the folder work/ of the same branch, home folder written as ~.
 # minutes: do nothing when the last save is younger than that
 export GH_TOKEN=$(gh auth token --user 1989v) GIT_TERMINAL_PROMPT=0; R=1989v/msa; B=$HOME/.cache/msa-diorama; l=$1
-if [ "$l" = all ]; then r=0; for d in $B/lane-*.sh; do n=$(basename $d .sh); "$0" ${n#lane-} $2 || r=1; done; exit $r; fi
+if [ "$l" = all ]; then r=0; for d in $B/lane-*.sh; do n=$(basename $d .sh); [ "$n" = lane-main ] || [ -d "$HOME/IdeaProjects/msa-diorama-${n#lane-}" ] || continue; "$0" ${n#lane-} $2 || r=1; done; exit $r; fi
 D=$HOME/IdeaProjects/msa-diorama-$l; b=diorama/lane-$l; G=portal-fe/src/pages/place/tour3d/diorama
 P=(portal-fe/scripts/diorama portal-fe/src/pages/place docs/standards docs/plans ":(exclude)$G/packs.json" ":(exclude)$G/hours.json")
 [ "$l" = main ] && { D=$HOME/IdeaProjects/msa-diorama; b=diorama/next; P=(portal-fe/scripts/diorama portal-fe/src/pages/place docs/standards docs/plans portal-fe/public/dioramas/packs portal-fe/public/dioramas/tours); }
