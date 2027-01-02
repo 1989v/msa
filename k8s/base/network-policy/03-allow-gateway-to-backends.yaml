@@ -1,11 +1,13 @@
-# ADR-0031 §5.4 — gateway → 모든 백엔드 named port "http"
+# ADR-0031 §5.4 — gateway → 모든 백엔드
 #
-# gateway 만 백엔드 서비스의 named port http 로 호출 가능.
+# gateway 만 모든 백엔드를 호출할 수 있다.
 # 대상: app.kubernetes.io/part-of=commerce-platform 이면서 name != gateway
 # (인프라 statefulset 은 part-of 라벨이 없으므로 자동 제외됨 — 검증 필요)
 #
-# named port "http" 를 사용하므로 서비스별 포트 번호 다양성 (8080-8095, 8010, 80) 추상화.
-# 모든 base/{service}/deployment.yaml 의 containerPort 가 name: http 로 정의되어 있다.
+# 포트는 이름이 아니라 번호로 적는다. k3s 의 kube-router 는 이름 하나가 여러 번호를 가리키면 정책을 다시 쓸 때마다
+# IP 목록과 번호의 짝을 무작위로 바꾸고, 목록과 규칙을 따로 교체한다. 그 사이에 새로 여는 연결이 거절되어 500 이 난다.
+# 정책은 파드가 생기고 사라질 때마다 다시 쓰인다.
+# 백엔드는 8000번대, 프런트는 80 을 쓴다. 범위 밖 포트를 쓰는 서비스를 더하면 여기에도 더한다.
 #
 # 라벨 선택 근거:
 #   - 16개 모든 backend deployment 가 동일 패턴 사용 확인
@@ -31,4 +33,5 @@ spec:
             matchLabels:
               app.kubernetes.io/name: gateway
       ports:
-        - { port: http, protocol: TCP }     # named port; service 별 8080~8095 / 8010 / 80
+        - { port: 80, protocol: TCP }
+        - { port: 8000, endPort: 8999, protocol: TCP }

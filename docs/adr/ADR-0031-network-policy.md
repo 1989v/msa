@@ -83,7 +83,7 @@ mTLS 도입은 별도 ADR (Service Mesh 도입, P3) 로 분리되어 있다. 본
 | `default-deny-all` | Ingress, Egress | `{}` (ns 전체) | 없음 (모두 차단) |
 | `allow-dns-egress` | Egress | `{}` (ns 전체) | → kube-system kube-dns:53 |
 | `allow-ingress-to-gateway` | Ingress | gateway | ingress-nginx ns → :8080 |
-| `allow-gateway-to-backends` | Ingress | part-of=commerce-platform, name!=gateway | gateway → 각 서비스 named port |
+| `allow-gateway-to-backends` | Ingress | part-of=commerce-platform, name!=gateway | gateway → 각 서비스 80 · 8000~8999 |
 | `allow-backend-to-backend` | Ingress | part-of=commerce-platform | 명시 페어만 (order → product 등) |
 | `allow-app-to-mysql` | Ingress | name=mysql | 같은 ns 백엔드 → :3306 |
 | `allow-app-to-redis` | Ingress | name=redis | 같은 ns 백엔드 → :6379 |
@@ -222,7 +222,7 @@ spec:
         - { port: 8080, protocol: TCP }
 ```
 
-#### 5.4 gateway → 모든 백엔드 named port
+#### 5.4 gateway → 모든 백엔드
 
 본 플랫폼은 서비스마다 포트가 다르다 (`grep -rn "containerPort" k8s/base`):
 
@@ -238,7 +238,10 @@ spec:
 | quant | 8094 | wishlist | 8095 |
 | charting (FastAPI) | 8010 | FE Pods (admin/charting/quant/...) | 80 |
 
-named port `http` 를 selector 로 쓰면 포트 번호 다양성은 추상화된다.
+포트는 번호 범위로 적는다(2027-01-02 개정). 처음에는 named port `http` 로 번호 차이를 흡수했는데, k3s 의 kube-router 는
+이름 하나가 여러 번호를 가리키면 정책을 다시 쓸 때마다 IP 목록과 번호의 짝을 무작위로 바꾸고 목록과 규칙을 따로 교체한다.
+파드가 생기고 사라질 때마다 그 사이에 새로 여는 연결이 거절되어 gateway 가 500 을 냈다. 대상이 한 서비스뿐인 정책은
+번호가 하나라 named port 를 그대로 쓴다.
 
 ```yaml
 # k8s/base/network-policy/03-allow-gateway-to-backends.yaml
@@ -259,7 +262,8 @@ spec:
             matchLabels:
               app.kubernetes.io/name: gateway
       ports:
-        - { port: http, protocol: TCP }     # named port
+        - { port: 80, protocol: TCP }
+        - { port: 8000, endPort: 8999, protocol: TCP }
 ```
 
 #### 5.5 백엔드 ↔ 백엔드 (제한적 — order → product 만)

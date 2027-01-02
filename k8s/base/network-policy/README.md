@@ -39,7 +39,7 @@ mTLS 강제는 ADR-0037 OQ-015 default 에서 Phase 4 로 결정 (Phase 3 GA 까
 | `00-default-deny.yaml` | commerce ns 전체 ingress + egress 기본 차단 |
 | `01-allow-dns-egress.yaml` | kube-system kube-dns:53 허용 (필수) |
 | `02-allow-ingress-to-gateway.yaml` | ingress-nginx ns → gateway:8080 |
-| `03-allow-gateway-to-backends.yaml` | gateway → 모든 backend named port http |
+| `03-allow-gateway-to-backends.yaml` | gateway → 모든 backend 80 · 8000~8999 |
 | `04-allow-backend-to-backend.yaml` | order → product (유일한 직접 호출 페어) |
 | `05-allow-app-to-mysql.yaml` | 백엔드 → mysql:3306 |
 | `06-allow-app-to-redis.yaml` | 백엔드 → redis:6379 |
