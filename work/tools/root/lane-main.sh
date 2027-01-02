@@ -1,0 +1,2 @@
+export B=~/.cache/msa-diorama T=~/.cache/msa-diorama/tools S=~/.cache/msa-diorama/lane-main LANE_ROOT=~/IdeaProjects/msa-diorama VPORT=5290 CPORT=9593
+export DIORAMA_WORK=~/.cache/msa-diorama/work DIORAMA_DEM=~/.cache/msa-diorama/dem DIORAMA_OSMX=~/.cache/msa-diorama/osmx DIORAMA_NODE=~/.cache/msa-diorama/node PYTHONPATH=~/.cache/msa-diorama/tools OMP_NUM_THREADS=3; . ~/.cache/msa-diorama/venv/bin/activate; cd ~/IdeaProjects/msa-diorama/portal-fe/scripts/diorama
