@@ -152,6 +152,10 @@ python3 -m tests.test_cafe_load
 - `nearby-search`의 `groupByBrand=true`는 전체 반경의 브랜드를 묶은 뒤 브랜드 단위로 페이지 처리한다. `brandGroups`는 페이지의 브랜드별 레시피와 경량 지점 목록, `mapStores`는 페이지와 무관한 전체 고유 지점, `comparisonDrinks`는 전체 브랜드의 최저 표시 기준이다. 기본 false의 기존 `items` 지점 페이지 계약은 유지한다.
 - 집계·페이지·지도 전에 정확한 반경을 적용하고 물리 지점 중복을 제거한다. 같은 원천끼리는 같은 브랜드·정규화 표시명에서 좌표 3m 이내, 또는 같은 정규화 주소와 25m 이내만 합친다. 지점명 없이 브랜드 이름만 있는 행은 같은 건물번호(서울 밖은 같은 주소) 25m 이내에 이름 있는 매장이 한 곳뿐일 때 층이 달라도 그 매장으로 합치고, 여러 곳이면 남긴다. 상가정보와 서울 인허가 사이에서는 같은 브랜드·건물번호에 한 곳씩이면 이름이 달라도 합치고, 여러 곳이면 지점명으로 맞춘다(`CafeStoreIdentity`). 기존 후보 5,000건 상한은 `LIMITED`로 명시한다.
 - 카페 지도는 화면에 보이고 사람이 화면을 만진 뒤에 place 와 같은 관문(`portal-fe/src/pages/place/maps/mapGate.ts`, ADR-0120)을 거쳐 띄운다. 뜨기 전이거나 실패하면 공개 매장 좌표 위치도를 보여 준다. 도로 지도와 구분해 표시하고 사용자 좌표는 지도에 전달하지 않는다.
+- 읽는 곳: 반경 안 지점은 OpenSearch `cafe-stores`, 기준 시각·지역·브랜드별 매장 수는 Redis(`ranking:cafe-stores:v1:*`, 1일)에서 읽고
+  Redis에 없을 때만 MySQL로 내려간다(`CafeStoreLookupPort`). 사용자 요청에 지점 MySQL 조회를 다시 넣지 않는다(ADR-0124).
+- 저장·색인은 수집 CronJob 파드의 `content` 사이드카(프로파일 `ingest`)에서만 열린다. 사용자 서버에서는 404다.
+  DB에는 맞는데 화면이 옛 값이면 색인만 다시 만든다: `python3 -m src.cafe_stores --index-only`.
 - `POST /internal/ranking/cafe/stores/bulk`는 완전 스냅샷 1회 트랜잭션이다. 빈/부분/급변 입력 거부,
   동일 version 재시도 멱등, 2회 완전 누락 뒤 비활성화. 원천 기준일 null은 수집일로 덮지 않는다.
 - 공개 스위치 `ranking.cafe.nearby-verified` 기본 false. 검증 표본·포함률·운영 로그·부하 증거 뒤 설정한다.
