@@ -37,10 +37,15 @@ TourAPI(KorService2/EngService2)
 | `air` | 에어코리아 실시간 측정 — `sidoName=전국` 1콜에 측정소 672 → `air_measurement` 측정소마다 원문 한 행(측정 시각이 같거나 새로울 때만 덮기) + 그 측정소를 쓰는 시군구 대기 캐시 덮기. 시간 초과와 도중에 끊긴 응답은 2번까지 다시 부른다 | `place-ingest-air` 매시 40분 |
 | `air-stations` | 에어코리아 측정소 목록 전국 1콜(좌표 dmX=위도 · dmY=경도, 한반도 범위 검사) → `air_station` + 시군구 대표점 → 최근접 측정소 `air_station_sigungu` | `place-ingest-air-stations` 매주 월 KST 01:50 |
 | `transit-stops` | 도시철도 역사정보(KRIC XLSX) · 전국 버스정류장 위치정보(data.go.kr CSV, CP949) 파일 2개(키 없음, 주소는 env `TRANSIT_RAIL_FILE_URL`·`TRANSIT_BUS_FILE_URL`) → 원천 칸 전부를 회차 단위로 교체(`transit_rail_station`·`transit_bus_stop`, 2,000행 묶음 → 활성화) + 버스 연계 시군구 판정 → 관광지마다 역 2곳(직선 2,000m)·정류장 2곳(500m) `attraction_access`. 헤더 다름·0행·무효 좌표 5% 초과·행 수 ±20% 면 이전 회차 유지하고 실패 | `place-ingest-transit-stops` 매주 월 KST 00:00 |
+| `market-stores` | 전통시장 가게 — 온누리 가맹점 · 상가정보 · 착한가격업소 파일과 상가정보 API 를 시장마다 합쳐 저장하고, 끝나면 TourAPI 음식점 메뉴를 가게에 붙인다. 시장 실패가 5% 를 넘으면 저장하지 않는다. 메뉴 연결 실패가 5% 를 넘으면 가게는 저장된 채로 잡이 실패한다 | `place-ingest-market-stores` 매주 월 KST 01:10 |
+| `market-osm` | 시장 경계 · 골목 · 큰길 — Geofabrik 한국 파일에서 시장 주변만 잘라 저장하고 가게의 구역 안팎을 다시 판정한다 | `place-ingest-market-osm` 매주 월 KST 05:20 |
 | `indexnow` | IndexNow 제출 — 실행 시각(KST) 앞 24시간에 본문이 바뀐 관광지(place `/internal/attractions/content-updated`)의 상세 주소를 `api.indexnow.org` 에 10,000건씩. `INDEXNOW_ENABLED` 가 `"true"` 가 아니면 건수만 남긴다(코드 기본은 꺼짐, 운영 CronJob 은 2026-10-11 부터 `"true"`). 키는 Secret `place-indexnow`(운영에 생성됨, 없어도 기동). 응답과 무관하게 잡은 성공 | `place-ingest-indexnow` 매일 KST 07:30 |
 
 재색인은 이 이미지가 트리거하지 않는다 — Job 생성 RBAC 을 얻는 대신 `attraction-reindex`
 CronJob 이 30분 뒤(KST 04:30)에 돈다.
+
+시장 잡 둘은 저장 컨테이너(`content` 이미지, 프로파일 `ingest`)를 같은 파드에 띄우고 `http://localhost:8097` 로 저장한다
+(ADR-0124). `content` 서버에는 `/internal/markets` 주소가 없다.
 
 ## 수동 실행
 

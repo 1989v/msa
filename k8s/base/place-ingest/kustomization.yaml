@@ -26,3 +26,5 @@ resources:
   - cronjob-indexnow.yaml
   - rbac-crawl-stats.yaml
   - cronjob-crawl-stats.yaml
+components:
+  - ../../components/content-writer

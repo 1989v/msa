@@ -78,5 +78,25 @@ class MarketTourMenuServiceTest : BehaviorSpec({
             MarketTourMenuService(query, geometry, editor, tour, refresh, mockk(relaxed = true)).attach(1) shouldBe MarketTourMenuUseCase.Summary(1, 0)
             verify(exactly = 0) { query.findStoresForDisplay(any()); tour.replace(any(), any()); refresh.refresh(any()) }
         }
+        Then("waits for every market and reports how many failed") {
+            val query = mockk<MarketQueryPort>()
+            val editor = mockk<MarketEditorPort>()
+            val geometry = mockk<MarketGeometryQueryPort>()
+            val tour = mockk<MarketTourMenuPort>(relaxed = true)
+            val candidate = restaurant(9, 0.0)
+            every { tour.marketIds() } returns listOf(1, 2, 3)
+            every { editor.findMarket(any()) } answers { Market("c${firstArg<Long>()}", "시장", MarketType.STREET, id = firstArg(),
+                latitude = 37.0, longitude = 127.0) }
+            every { editor.findMarket(2) } throws IllegalStateException("broken market")
+            every { geometry.findBoundary(any()) } returns null
+            every { tour.restaurants(any(), any()) } returns listOf(candidate)
+            every { query.findStoresForDisplay(any()) } answers { listOf(MarketStore(firstArg(), "순희네 빈대떡",
+                MarketStoreSource.ONNURI, sourceKey = "o", onnuriKey = "o", onnuriRaw = MarketStore.RAW_OMITTED,
+                id = 7, latitude = 37.0, longitude = 127.0, membership = MarketMembership(MarketMembershipStatus.IN))) }
+            every { query.findOverrides(any()) } returns emptyList()
+            MarketTourMenuService(query, geometry, editor, tour, mockk(relaxed = true), mockk(relaxed = true)).attachAll() shouldBe
+                MarketTourMenuUseCase.Summary(3, 2, 1)
+            verify(exactly = 1) { tour.replace(1, any()); tour.replace(3, any()) }
+        }
     }
 })

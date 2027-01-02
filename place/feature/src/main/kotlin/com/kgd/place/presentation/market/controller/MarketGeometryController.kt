@@ -3,6 +3,7 @@ package com.kgd.place.presentation.market.controller
 import com.kgd.common.response.ApiResponse
 import com.kgd.place.application.market.usecase.*
 import com.kgd.place.domain.market.model.*
+import org.springframework.context.annotation.Profile
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -53,6 +54,8 @@ class MarketGeometryController(private val geometry: MarketGeometryUseCase) {
         ApiResponse.success(geometry.assign(actor(user), marketId, storeId, request))
 }
 
+/** Runs inside the collector pod only (ADR-0124). */
+@Profile("ingest")
 @RestController
 @RequestMapping("/internal/markets")
 class MarketGeometryInternalController(private val geometry: MarketGeometryUseCase, private val judge: RejudgeMarketUseCase) {

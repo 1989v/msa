@@ -1,5 +1,6 @@
 package com.kgd.place.infrastructure.persistence.market.adapter
 
+import com.kgd.place.application.market.port.MarketPageCachePort
 import com.kgd.place.application.market.port.MarketSearchRefreshPort
 import com.kgd.place.application.market.port.MarketQueryPort
 import com.kgd.place.application.market.port.MarketSavePort
@@ -43,6 +44,7 @@ class MarketRepositoryAdapter(
     private val restorer: MarketRowRestorer,
     private val searchRefresh: MarketSearchRefreshPort,
     private val displayStores: MarketStoreQueryRepository,
+    private val pages: MarketPageCachePort,
 ) : MarketQueryPort, MarketSavePort, MarketEditorPort {
     private val json = JsonMapper.builder().build()
 
@@ -54,6 +56,7 @@ class MarketRepositoryAdapter(
 
     override fun findMarketByContentId(contentId: String): Market? =
         markets.findByAttractionContentId(contentId)?.toDomain()
+    override fun findMarketIds(): Map<String, Long> = markets.findAllIds().associate { it.contentId to it.marketId }
     override fun findZones(marketId: Long): List<MarketZone> =
         zones.findAllByMarketIdOrderBySortOrderAscIdAsc(marketId).map { it.toDomain() }
     // Sorted here, not in SQL: MySQL filesorts the rows with their raw payload columns and runs out of
@@ -85,7 +88,10 @@ class MarketRepositoryAdapter(
         }
         return markets.save(MarketJpaEntity.fromDomain(if (existing == null) row else row.copy(
             centerOverrideLat = existing.centerOverrideLat, centerOverrideLng = existing.centerOverrideLng,
-            radiusOverrideM = existing.radiusOverrideM))).toDomain()
+            radiusOverrideM = existing.radiusOverrideM))).toDomain().also {
+            pages.evictPage(requireNotNull(it.id))
+            if (existing == null) pages.evictIds()
+        }
     }
 
     override fun saveZone(zone: MarketZone): MarketZone {
@@ -196,7 +202,8 @@ class MarketRepositoryAdapter(
     }
 
     override fun findMarket(id: Long): Market? = markets.findById(id).orElse(null)?.toDomain()
-    override fun lockMarket(id: Long): Market? = markets.lockById(id)?.toDomain()
+    // 시장을 바꾸는 저장은 모두 이 잠금부터 잡는다. 저장마다 지우면 새 저장 경로에서 빠뜨린다.
+    override fun lockMarket(id: Long): Market? = markets.lockById(id)?.toDomain()?.also { pages.evictPage(id) }
     override fun listMarkets(name: String, page: Int, size: Int): Pair<List<Market>, Long> {
         val result = markets.findByNameContainingIgnoreCase(name, PageRequest.of(page, size, Sort.by("id")))
         return result.content.map { it.toDomain() } to result.totalElements

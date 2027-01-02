@@ -60,7 +60,7 @@ class MarketSearchQueryRepositoryTest : BehaviorSpec({
         writer = MarketRepositoryAdapter(repos.getRepository(MarketJpaRepository::class.java),
             repos.getRepository(MarketZoneJpaRepository::class.java), repos.getRepository(MarketStoreJpaRepository::class.java),
             repos.getRepository(MarketStoreOverrideJpaRepository::class.java), repos.getRepository(MarketChangeLogJpaRepository::class.java),
-            repos.getRepository(MarketStewardJpaRepository::class.java), MarketRowRestorer(dataSource), searchRefresh = refresh, displayStores = MarketStoreQueryRepository(factory))
+            repos.getRepository(MarketStewardJpaRepository::class.java), MarketRowRestorer(dataSource), searchRefresh = refresh, displayStores = MarketStoreQueryRepository(factory), pages = io.mockk.mockk(relaxed = true))
         geometryWriter = MarketGeometryRepositoryAdapter(repos.getRepository(MarketBoundaryJpaRepository::class.java),
             repos.getRepository(MarketPathJpaRepository::class.java), repos.getRepository(MarketRoadRuleJpaRepository::class.java))
         geometryWriter.javaClass.getDeclaredField("entityManager").also { it.isAccessible = true }.set(geometryWriter, em)
@@ -344,7 +344,7 @@ class MarketSearchQueryRepositoryTest : BehaviorSpec({
             restaurant("r2", "39", "ko", "국문만", """{"firstmenu":"국수"}""")
             restaurant("r2", "39", "en", "Wrong type", """{"firstmenu":"wrong"}""")
             restaurant("unrelated", "82", "en", "Other", """{"firstmenu":"wrong"}""")
-            val tour = MarketTourMenuRepositoryAdapter(JPAQueryFactory(em))
+            val tour = MarketTourMenuRepositoryAdapter(JPAQueryFactory(em), io.mockk.mockk(relaxed = true))
             val sw = MarketCoordinate(36.99,126.99); val ne = MarketCoordinate(37.01,127.01)
             val korean = tour.restaurants(sw, ne)
             tour.replace(requireNotNull(m.id), mapOf(requireNotNull(shop.id) to korean.single { it.contentId == "r1" }))
@@ -395,11 +395,13 @@ class MarketSearchQueryRepositoryTest : BehaviorSpec({
             val english = restaurant("r1", "82", "en", "Pancake Restaurant",
                 """{"firstmenu":"Mung bean pancakes","treatmenu":"Beef tartare"}""")
             em.flush()
-            val tour = MarketTourMenuRepositoryAdapter(JPAQueryFactory(em))
+            val pages = io.mockk.mockk<com.kgd.place.application.market.port.MarketPageCachePort>(relaxed = true)
+            val tour = MarketTourMenuRepositoryAdapter(JPAQueryFactory(em), pages)
             val candidates = tour.restaurants(MarketCoordinate(36.99,126.99), MarketCoordinate(37.01,127.01))
             candidates.map { it.contentId } shouldBe listOf("r1")
             candidates.single().firstMenu shouldBe "빈대떡"
             tour.replace(requireNotNull(m.id), mapOf(requireNotNull(shop.id) to candidates.single()))
+            io.mockk.verify(exactly = 1) { pages.evictPage(requireNotNull(m.id)) }
             val menu = tour.attached(requireNotNull(m.id)).getValue(requireNotNull(shop.id))
             menu.treatMenu shouldBe "육회"
             menu.firstMenuEn shouldBe "Mung bean pancakes"

@@ -9,6 +9,8 @@ import com.kgd.place.domain.market.model.MarketZone
 
 interface MarketQueryPort {
     fun findMarketByContentId(contentId: String): Market?
+    /** 관광지 콘텐츠 번호 → 시장 id, 전체. */
+    fun findMarketIds(): Map<String, Long>
     fun findZones(marketId: Long): List<MarketZone>
     fun findStores(marketId: Long): List<MarketStore>
     /** Display-only rows: source payloads are presence markers and must never be saved. */

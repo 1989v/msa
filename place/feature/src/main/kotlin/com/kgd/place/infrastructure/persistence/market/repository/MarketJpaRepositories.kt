@@ -20,10 +20,16 @@ import jakarta.persistence.LockModeType
 
 interface MarketJpaRepository : JpaRepository<MarketJpaEntity, Long> {
     fun findByAttractionContentId(attractionContentId: String): MarketJpaEntity?
+    @Query("select m.attractionContentId as contentId, m.id as marketId from MarketJpaEntity m")
+    fun findAllIds(): List<MarketIdRow>
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from MarketJpaEntity m where m.id = :id")
     fun lockById(@Param("id") id: Long): MarketJpaEntity?
     fun findByNameContainingIgnoreCase(name: String, pageable: Pageable): Page<MarketJpaEntity>
+}
+interface MarketIdRow {
+    val contentId: String
+    val marketId: Long
 }
 interface MarketZoneJpaRepository : JpaRepository<MarketZoneJpaEntity, Long> {
     fun findAllByMarketIdOrderBySortOrderAscIdAsc(marketId: Long): List<MarketZoneJpaEntity>

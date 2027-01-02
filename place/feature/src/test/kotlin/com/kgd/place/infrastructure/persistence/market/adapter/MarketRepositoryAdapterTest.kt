@@ -1,14 +1,18 @@
 package com.kgd.place.infrastructure.persistence.market.adapter
 
+import com.kgd.place.application.market.port.MarketPageCachePort
+import com.kgd.place.domain.market.model.Market
 import com.kgd.place.domain.market.model.MarketStore
 import com.kgd.place.domain.market.model.MarketActorKind
 import com.kgd.place.domain.market.model.MarketStoreField
 import com.kgd.place.domain.market.model.MarketStoreOverride
 import com.kgd.place.domain.market.model.MarketStoreDisplay
 import com.kgd.place.domain.market.model.MarketStoreSource
+import com.kgd.place.domain.market.model.MarketType
 import com.kgd.place.domain.market.model.MarketZone
 import com.kgd.place.domain.market.model.MarketZoneKind
 import com.kgd.place.domain.market.model.MarketZoneSource
+import com.kgd.place.infrastructure.persistence.market.entity.MarketJpaEntity
 import com.kgd.place.infrastructure.persistence.market.entity.MarketStoreOverrideJpaEntity
 import com.kgd.place.infrastructure.persistence.market.entity.MarketStoreJpaEntity
 import com.kgd.place.infrastructure.persistence.market.entity.MarketZoneJpaEntity
@@ -21,6 +25,7 @@ import com.kgd.place.infrastructure.persistence.market.repository.MarketZoneJpaR
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -33,8 +38,33 @@ class MarketRepositoryAdapterTest : BehaviorSpec({
     val overrides = mockk<MarketStoreOverrideJpaRepository>()
     val changes = mockk<MarketChangeLogJpaRepository>()
     val stewards = mockk<MarketStewardJpaRepository>()
-    val adapter = MarketRepositoryAdapter(markets, zones, stores, overrides, changes, stewards, mockk(), searchRefresh = io.mockk.mockk(relaxed = true), displayStores = mockk())
+    val pages = mockk<MarketPageCachePort>(relaxed = true)
+    val adapter = MarketRepositoryAdapter(markets, zones, stores, overrides, changes, stewards, mockk(), searchRefresh = io.mockk.mockk(relaxed = true), displayStores = mockk(), pages = pages)
 
+    Given("공개 화면 캐시") {
+        val market = Market("c-1", "광명시장", MarketType.MIXED, id = 1)
+        beforeEach { clearMocks(pages) }
+        every { markets.save(any()) } answers { firstArg<MarketJpaEntity>().let { if (it.id == null) MarketJpaEntity.fromDomain(it.toDomain().copy(id = 9)) else it } }
+        every { markets.lockById(1) } returns MarketJpaEntity.fromDomain(market)
+        every { markets.lockById(404) } returns null
+        Then("시장을 잠그면 그 시장의 화면을 지운다") {
+            adapter.lockMarket(1)
+            adapter.lockMarket(404) shouldBe null
+            verify(exactly = 1) { pages.evictPage(any()) }
+            verify(exactly = 1) { pages.evictPage(1) }
+        }
+        Then("이미 있는 시장을 다시 적재하면 번호표는 그대로 둔다") {
+            every { markets.findByAttractionContentId("c-1") } returns MarketJpaEntity.fromDomain(market)
+            adapter.saveMarket(market.copy(id = null, name = "새 이름"))
+            verify(exactly = 1) { pages.evictPage(1) }
+            verify(exactly = 0) { pages.evictIds() }
+        }
+        Then("처음 들어온 시장이면 번호표도 지운다") {
+            every { markets.findByAttractionContentId("c-9") } returns null
+            adapter.saveMarket(Market("c-9", "새 시장", MarketType.MIXED))
+            verify(exactly = 1) { pages.evictPage(9); pages.evictIds() }
+        }
+    }
     Given("원천 가게 재적재") {
         val old = MarketStore(1, "원천명", MarketStoreSource.ONNURI, sourceKey = "1", onnuriKey = "1",
             onnuriRaw = "{\"원천\":\"이전\"}", sanggaKey = "s1", sanggaRaw = "{\"보강\":\"유지\"}", id = 10)

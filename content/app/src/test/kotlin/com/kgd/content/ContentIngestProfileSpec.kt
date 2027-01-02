@@ -37,7 +37,7 @@ class ContentIngestProfileSpec(
 ) : BehaviorSpec({
     Given("ingest 프로파일로 뜬 content") {
         Then("수집 데이터를 저장하는 주소를 파드 안쪽에만 연다") {
-            ctx.getBeanNamesForType(com.kgd.ranking.presentation.controller.CafeStoreInternalController::class.java).size shouldBe 1
+            ingestOnlyControllers.map { ctx.getBeanNamesForType(it).size } shouldBe ingestOnlyControllers.map { 1 }
             environment.getProperty("server.address") shouldBe "127.0.0.1"
         }
         Then("정기 작업을 하나도 돌리지 않는다") {

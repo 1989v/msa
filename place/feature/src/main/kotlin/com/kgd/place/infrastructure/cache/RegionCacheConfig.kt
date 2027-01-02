@@ -1,6 +1,7 @@
 package com.kgd.place.infrastructure.cache
 
 import com.kgd.place.application.air.usecase.AirQualityUseCase
+import com.kgd.place.application.market.service.MarketCaches
 import com.kgd.place.application.region.service.RegionCaches
 import com.kgd.place.application.region.usecase.AdministrativeRegionUseCase
 import com.kgd.place.application.region.usecase.GetRegionUseCase
@@ -22,6 +23,7 @@ import org.springframework.data.redis.cache.RedisCacheWriter
 import org.springframework.data.redis.connection.RedisConnectionFactory
 import org.springframework.data.redis.serializer.JacksonJsonRedisSerializer
 import org.springframework.data.redis.serializer.RedisSerializationContext
+import org.springframework.data.redis.serializer.RedisSerializer
 import tools.jackson.module.kotlin.jacksonMapperBuilder
 import java.time.Duration
 
@@ -80,7 +82,7 @@ class RegionCacheConfig : CachingConfigurer {
                 mapper.typeFactory.constructCollectionType(List::class.java, type),
             )
             fun <T : Any> valueSerializer(type: Class<T>) = JacksonJsonRedisSerializer(mapper, type)
-            fun config(serializer: JacksonJsonRedisSerializer<*>, ttl: Duration = TTL) = RedisCacheConfiguration.defaultCacheConfig()
+            fun config(serializer: RedisSerializer<*>, ttl: Duration = TTL) = RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(ttl)
                 .disableCachingNullValues()
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer))
@@ -92,6 +94,10 @@ class RegionCacheConfig : CachingConfigurer {
                 .withCacheConfiguration(RegionCaches.VISITOR_RANKING, config(valueSerializer(RegionVisitorRankingUseCase.Ranking::class.java), VISITORS_TTL))
                 .withCacheConfiguration(RegionCaches.WEATHER, config(valueSerializer(WeatherUseCase.Outlook::class.java), WEATHER_TTL))
                 .withCacheConfiguration(RegionCaches.AIR, config(valueSerializer(AirQualityUseCase.Air::class.java), AIR_TTL))
+                // 시장은 저장이 지운다. 화면에 함께 나오는 주변 식당은 관광지 데이터라 TTL 안에서 늦게 바뀔 수 있다
+                .withCacheConfiguration(MarketCaches.IDS, config(JacksonJsonRedisSerializer<Map<String, Long>>(
+                    mapper, mapper.typeFactory.constructMapType(Map::class.java, String::class.java, Long::class.javaObjectType))))
+                .withCacheConfiguration(MarketCaches.PAGE, config(MarketPageSerializer()))
                 // 이름을 모르는 캐시는 만들지 않는다 — 기본 설정(JDK 직렬화)으로 조용히 생기면 값이 깨진다
                 .disableCreateOnMissingCache()
                 .build()

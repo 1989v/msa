@@ -21,29 +21,24 @@ class MarketTourMenuService(private val query: MarketQueryPort, private val geom
     private val transaction = TransactionTemplate(transactionManager)
 
     /**
-     * Runs off the request thread, one transaction per market, and reports the matched count in the log.
-     * Done inside one request it held every market's shop rows in the open session and the pod was
-     * OOM-killed at 1Gi; the reply therefore carries the market count and matched = 0.
+     * One transaction per market, off the request thread: the request keeps one session open, and the shop rows of
+     * every market would pile up in it. The caller waits for the end, because its pod goes away with it (ADR-0124).
      */
-    override fun attachAll(): MarketTourMenuUseCase.Summary {
+    override fun attachAll(): MarketTourMenuUseCase.Summary = CompletableFuture.supplyAsync {
         val ids = tour.marketIds()
-        CompletableFuture.runAsync {
-            var matched = 0
-            var failed = 0
-            ids.forEach { id ->
-                try {
-                    matched += transaction.execute { attach(id) }?.matched ?: 0
-                    // The pod runs at a 1Gi limit; back-to-back markets pushed it to OOM twice.
-                    Thread.sleep(PAUSE_BETWEEN_MARKETS_MS)
-                } catch (exception: Exception) {
-                    failed++
-                    log.error(exception) { "Tour menu attach failed: marketId=$id" }
-                }
+        var matched = 0
+        var failed = 0
+        ids.forEach { id ->
+            try {
+                matched += transaction.execute { attach(id) }?.matched ?: 0
+            } catch (exception: Exception) {
+                failed++
+                log.error(exception) { "Tour menu attach failed: marketId=$id" }
             }
-            log.info { "Tour menu attach end: markets=${ids.size}, matched=$matched, failed=$failed" }
         }
-        return MarketTourMenuUseCase.Summary(ids.size, 0)
-    }
+        log.info { "Tour menu attach end: markets=${ids.size}, matched=$matched, failed=$failed" }
+        MarketTourMenuUseCase.Summary(ids.size, matched, failed)
+    }.join()
 
     @Transactional(transactionManager = "placeTransactionManager")
     override fun attach(marketId: Long): MarketTourMenuUseCase.Summary {
@@ -77,7 +72,6 @@ class MarketTourMenuService(private val query: MarketQueryPort, private val geom
     }
 
     companion object {
-        const val PAUSE_BETWEEN_MARKETS_MS = 300L
         fun bounds(center: MarketCoordinate, metres: Double): Pair<MarketCoordinate, MarketCoordinate> {
             val lat = metres / 111320.0
             val lng = lat / cos(Math.toRadians(center.latitude))

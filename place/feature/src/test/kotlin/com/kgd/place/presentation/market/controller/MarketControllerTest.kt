@@ -1,6 +1,9 @@
 package com.kgd.place.presentation.market.controller
 
 import com.kgd.common.exception.GlobalExceptionHandler
+import com.kgd.place.application.market.port.MarketQueryPort
+import com.kgd.place.application.market.service.MarketPageLoader
+import com.kgd.place.application.market.service.MarketPageService
 import com.kgd.place.application.market.usecase.QueryMarketUseCase
 import com.kgd.place.domain.market.model.Market
 import com.kgd.place.domain.market.model.MarketActorKind
@@ -19,6 +22,7 @@ import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import org.springframework.http.converter.ByteArrayHttpMessageConverter
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
@@ -29,9 +33,12 @@ import tools.jackson.module.kotlin.jacksonMapperBuilder
 
 class MarketControllerTest : BehaviorSpec({
     val query = mockk<QueryMarketUseCase>()
-    val mvc = MockMvcBuilders.standaloneSetup(MarketController(query))
+    val json = jacksonMapperBuilder().build()
+    val markets = mockk<MarketQueryPort> { every { findMarketIds() } returns mapOf("content-1" to 1L) }
+    val mvc = MockMvcBuilders.standaloneSetup(
+        MarketController(MarketPageService(MarketPageLoader(markets, query)), query, json))
         .setControllerAdvice(GlobalExceptionHandler())
-        .setMessageConverters(JacksonJsonHttpMessageConverter(jacksonMapperBuilder().build()))
+        .setMessageConverters(ByteArrayHttpMessageConverter(), JacksonJsonHttpMessageConverter(json))
         .build()
     val path = "/api/v1/place/markets/content-1"
     val market = Market("content-1", "광명시장", MarketType.MIXED, sourceKey = "source-1",

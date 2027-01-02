@@ -9,6 +9,7 @@ metadata:
     app.kubernetes.io/name: place-ingest
     app.kubernetes.io/part-of: commerce-platform
     place.kgd.io/job: "market-stores"
+    kgd.io/writer: content
 spec:
   # Monday KST 01:10; before daily scan jobs.
   suspend: false
@@ -37,7 +38,7 @@ spec:
               args: ["--job=market-stores"]
               env:
                 - name: PLACE_API
-                  value: "http://content:8097"
+                  value: "http://localhost:8097"
                 - name: TOUR_API_KEY
                   valueFrom:
                     secretKeyRef: { name: place-ingest-secrets, key: tour-api-key }

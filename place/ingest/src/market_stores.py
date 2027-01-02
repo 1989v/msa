@@ -28,6 +28,8 @@ BUILDING_RADIUS_M = 150
 ROAD_MIN_ONNURI_MERCHANTS = 11
 ROAD_MIN_ONNURI_SHARE = .30
 MAX_MARKET_FAILURE_RATIO = .05
+# One request covers every market. A timeout would make the client send it again while the first one still runs.
+TOUR_MENU_TIMEOUT = 1800
 MAX_CALL_FAILURE_RATIO = .05
 DAILY_API_BUDGET = 9_000  # provider 10,000/day; reserve 1,000 for other callers
 MAX_PAGES_PER_MARKET = 18  # 482 × 18 = 8,676 < 9,000
@@ -531,12 +533,9 @@ def check_failures(markets, failed_markets, calls, failed_calls):
 
 
 def refresh_tour_menus():
-    """Derived menu enrichment must never turn a completed source ingest into a failed job."""
-    try:
-        return place_client._request("POST", "/internal/markets/tour-menus", {}, timeout=300)["data"]
-    except Exception as exc:
-        print(f"[market-stores] WARNING tour menu refresh failed: {type(exc).__name__}", flush=True)
-        return None
+    """Match TourAPI restaurants to the shops just stored. Runs after every market is written."""
+    result = place_client._request("POST", "/internal/markets/tour-menus", {}, timeout=TOUR_MENU_TIMEOUT)["data"]
+    return {"tourMenuMarkets": result["markets"], "tourMenuMatched": result["matched"], "tourMenuFailed": result["failed"]}
 
 
 def run(standard_url, onnuri_url, bulk_url, service_key, standard_source="file", good_price_url=None):
@@ -579,8 +578,11 @@ def run(standard_url, onnuri_url, bulk_url, service_key, standard_source="file",
                     place_client.put_market({**command,"stores":stores[start:start+place_client.BULK_CHUNK]})
                 applied += 1
             summary = {"standardSource":standard_source,"markets":applied,"failedMarkets":failed,"calls":api.calls,"failedCalls":api.failures,"errors":errors, **good_price_summary}
-            refresh_tour_menus()
+            # Printed before the last step so its failure still shows what was stored.
             print(f"[market-stores] {raw(summary)}",flush=True)
-            return summary
+            menus = refresh_tour_menus()
+            print(f"[market-stores] {raw(menus)}",flush=True)
+            check_failures(menus["tourMenuMarkets"],menus["tourMenuFailed"],0,0)
+            return {**summary, **menus}
         finally:
             index.close()

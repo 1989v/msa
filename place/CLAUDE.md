@@ -38,6 +38,16 @@
 - 내부 API `/internal/attractions/embeddings/{pending,bulk,lookup,status}` + `DELETE` — 게이트웨이가 라우팅하지 않는다.
   `lookup` 은 search:batch 재색인이 쓰고, 나머지는 도구가 쓴다. 벡터는 float32 little-endian 의 base64.
 
+## 시장 화면 캐시 (ADR-0124)
+
+`GET /api/v1/place/markets/{contentId}` 는 완성된 응답 본문을 압축해 Redis 에 하루 담는다.
+
+- **시장을 바꾸는 저장은 `MarketEditorPort.lockMarket` 부터 부른다.** 그 잠금이 커밋 뒤 화면 캐시를 지운다. 잠그지 않는 저장은
+  `MarketPageCachePort.evictPage` 를 직접 부른다(먹거리 연결이 그렇다). 둘 다 빠지면 하루 동안 옛 화면이 나간다.
+- 관광지 화면은 시장이 아닌 번호도 물어본다. 시장 번호표(`placeMarketIds`)로 먼저 거르고, 새 시장이 생길 때만 지운다.
+- 값 앞에 시장 코드와 사전 파일의 지문을 붙인다. 코드가 바뀌면 옛 본문을 쓰지 않는다.
+- 화면의 주변 식당은 관광지 데이터라 지우지 않는다. 최대 하루 늦게 바뀐다.
+
 ## Key Rules
 
 - **MySQL = SSOT, OpenSearch(`poi` 인덱스) = read model.** POI 는 정적 reference data 라 Kafka 없이

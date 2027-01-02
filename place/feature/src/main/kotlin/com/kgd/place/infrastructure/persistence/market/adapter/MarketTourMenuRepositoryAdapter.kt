@@ -1,5 +1,6 @@
 package com.kgd.place.infrastructure.persistence.market.adapter
 
+import com.kgd.place.application.market.port.MarketPageCachePort
 import com.kgd.place.application.market.port.MarketTourMenuPort
 import com.kgd.place.application.market.usecase.MarketTourMenuUseCase.*
 import com.kgd.place.application.market.usecase.SearchMarketsUseCase.AttractionRef
@@ -15,7 +16,8 @@ import tools.jackson.databind.json.JsonMapper
 import java.time.LocalDateTime
 
 @Component
-class MarketTourMenuRepositoryAdapter(@Qualifier("placeJpaQueryFactory") private val factory: JPAQueryFactory) : MarketTourMenuPort {
+class MarketTourMenuRepositoryAdapter(@Qualifier("placeJpaQueryFactory") private val factory: JPAQueryFactory,
+    private val pages: MarketPageCachePort) : MarketTourMenuPort {
     private val store = QMarketStoreJpaEntity.marketStoreJpaEntity
     private val attraction = QAttractionJpaEntity.attractionJpaEntity
     private val json = JsonMapper.builder().build()
@@ -63,6 +65,7 @@ class MarketTourMenuRepositoryAdapter(@Qualifier("placeJpaQueryFactory") private
     }
     @Transactional(transactionManager = "placeTransactionManager")
     override fun replace(marketId: Long, matches: Map<Long, Restaurant>) {
+        pages.evictPage(marketId)
         factory.update(store).setNull(store.tourContentId).setNull(store.tourFirstMenu).setNull(store.tourTreatMenu)
             .setNull(store.tourMatchedAt).where(store.marketId.eq(marketId)).execute()
         val now = LocalDateTime.now()

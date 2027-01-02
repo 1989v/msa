@@ -35,6 +35,14 @@ private val dockerAvailable: Boolean =
 @Suppress("unused")
 fun contentDockerAvailable(): Boolean = dockerAvailable
 
+/** 수집 파드 안에서만 여는 저장 주소 (ADR-0124). */
+internal val ingestOnlyControllers = listOf(
+    com.kgd.ranking.presentation.controller.CafeStoreInternalController::class.java,
+    com.kgd.place.presentation.market.controller.MarketIngestInternalController::class.java,
+    com.kgd.place.presentation.market.controller.MarketGeometryInternalController::class.java,
+    com.kgd.place.presentation.market.controller.MarketTourMenuInternalController::class.java,
+)
+
 @org.springframework.boot.test.context.SpringBootTest(
     classes = [ContentApplication::class],
     webEnvironment = org.springframework.boot.test.context.SpringBootTest.WebEnvironment.NONE,
@@ -104,7 +112,7 @@ class ContentContextLoadSpec(
         Then("정기 작업은 돌고, 수집 데이터를 저장하는 주소는 열지 않는다 (ADR-0124)") {
             ctx.getBeansOfType(org.springframework.scheduling.config.ScheduledTaskHolder::class.java).values
                 .flatMap { it.scheduledTasks }.isNotEmpty().shouldBeTrue()
-            ctx.getBeanNamesForType(com.kgd.ranking.presentation.controller.CafeStoreInternalController::class.java).size shouldBe 0
+            ingestOnlyControllers.map { ctx.getBeanNamesForType(it).size } shouldBe ingestOnlyControllers.map { 0 }
         }
 
         Then("두 도메인의 컨트롤러가 전부 빈으로 등록된다") {
