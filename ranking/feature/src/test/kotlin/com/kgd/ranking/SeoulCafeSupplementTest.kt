@@ -64,7 +64,7 @@ class SeoulCafeSupplementTest : BehaviorSpec({
             merged.count { it.supplementSource!=null } shouldBe 4
             merged.count { it.address.startsWith("경기") } shouldBe baseline.count { it.address.startsWith("경기") }
             merged.any { it.sourceRecordKey=="3160000-104-2026-00105" } shouldBe true
-            val stores=mockk<CafeStoreRepositoryPort>()
+            val stores=mockk<CafeStoreLookupPort>()
             val drinks=mockk<CafeDrinkRepositoryPort>()
             val province=CafeArea("1100000000","서울","PROVINCE",null,37.5,127.0,"https://www.data.go.kr")
             every { stores.metadata() } returns CafeSnapshotMeta("v1",LocalDate.now(),Instant.now(),Instant.now(),"v1")

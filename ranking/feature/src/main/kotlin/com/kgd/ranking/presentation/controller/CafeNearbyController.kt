@@ -3,6 +3,7 @@ package com.kgd.ranking.presentation.controller
 import com.kgd.common.response.ApiResponse
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.application.cafe.usecase.*
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.context.annotation.Profile
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -35,6 +36,8 @@ class CafeStoreInternalController(private val sync: SyncCafeStoresUseCase, priva
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = [CafeNearbyController::class])
 class CafeNearbyErrors {
+    private val log = KotlinLogging.logger {}
+
     @ExceptionHandler(Exception::class)
     fun error(error: Exception): ResponseEntity<ApiResponse<Nothing>> {
         val status = when (error) {
@@ -42,7 +45,8 @@ class CafeNearbyErrors {
             is CafeNearbyUnavailable -> 503
             is CafeNearbyNotFound -> 404
             is CafeNearbyInvalid, is IllegalArgumentException, is org.springframework.http.converter.HttpMessageNotReadableException -> 400
-            else -> 503
+            // 메시지와 스택에는 요청 좌표가 섞일 수 있어 종류만 남긴다.
+            else -> 503.also { log.error { "주변 찾기 실패: ${generateSequence<Throwable>(error) { it.cause }.joinToString(" <- ") { it.javaClass.name }}" } }
         }
         return ResponseEntity.status(status).header("Cache-Control", "no-store").body(ApiResponse.error("NEARBY_UNAVAILABLE", if (status == 400) "주변 검색 조건을 확인해 주세요" else "주변 정보를 조회할 수 없습니다"))
     }

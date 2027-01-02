@@ -6,7 +6,9 @@ import com.kgd.ranking.infrastructure.persistence.adapter.RankingAdminAdapter
 import com.kgd.ranking.infrastructure.persistence.adapter.CafeDrinkRepositoryAdapter
 import com.kgd.ranking.infrastructure.persistence.adapter.CafeStoreRepositoryAdapter
 import com.kgd.ranking.application.cafe.port.CafeStoreRepositoryPort
-import com.kgd.ranking.application.cafe.service.CafeNearbyService
+import com.kgd.ranking.application.cafe.service.CafeStoreSyncService
+import com.kgd.ranking.application.cafe.port.CafeStoreIndexPort
+import com.kgd.ranking.application.cafe.port.CafeStoreLookupPort
 import com.kgd.ranking.application.cafe.usecase.SyncCafeStoresUseCase
 import com.kgd.ranking.application.admin.service.RankingAdminService
 import com.kgd.ranking.application.admin.port.RankingAdminPort
@@ -164,11 +166,16 @@ class RankingSchemaIntegrationSpec(
     override fun extensions() = listOf(SpringExtension)
 
     @EnableAutoConfiguration
-    @Import(RankingDataSourceConfig::class, CafeQueryConfig::class, com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkQueryRepository::class, CafeStoreRepositoryAdapter::class, CafeNearbyService::class, RankingAdminAdapter::class, CafeDrinkRepositoryAdapter::class, RankingAdminService::class)
+    @Import(RankingDataSourceConfig::class, CafeQueryConfig::class, com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkQueryRepository::class, CafeStoreRepositoryAdapter::class, CafeStoreSyncService::class, RankingAdminAdapter::class, CafeDrinkRepositoryAdapter::class, RankingAdminService::class)
     open class Ctx {
         @Bean
         @Primary
         open fun primaryDataSource(@Qualifier("rankingDataSource") ds: DataSource): DataSource = ds
+        // 이 검사는 MySQL 저장만 본다. 색인과 캐시는 부르지 않는다.
+        @Bean
+        open fun cafeStoreIndex(): CafeStoreIndexPort = io.mockk.mockk()
+        @Bean
+        open fun cafeStoreLookup(): CafeStoreLookupPort = io.mockk.mockk()
     }
 
     companion object {

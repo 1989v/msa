@@ -6,14 +6,14 @@ import com.kgd.ranking.domain.cafe.model.CafeNameSuggestions
 import com.kgd.ranking.domain.cafe.model.CafeQueryIntent
 import com.kgd.ranking.application.cafe.dto.*
 import com.kgd.ranking.application.cafe.port.CafeDrinkRepositoryPort
-import com.kgd.ranking.application.cafe.port.CafeStoreRepositoryPort
+import com.kgd.ranking.application.cafe.port.CafeStoreLookupPort
 import com.kgd.ranking.application.cafe.usecase.GetCafeDrinksUseCase
 import com.kgd.ranking.application.cafe.usecase.SyncCafeDrinksUseCase
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private val adminIngest: com.kgd.ranking.application.admin.usecase.CafeAdminIngestUseCase? = null, private val stores: CafeStoreRepositoryPort? = null) : SyncCafeDrinksUseCase, GetCafeDrinksUseCase {
+class CafeDrinkService(private val repository: CafeDrinkRepositoryPort, private val adminIngest: com.kgd.ranking.application.admin.usecase.CafeAdminIngestUseCase? = null, private val stores: CafeStoreLookupPort? = null) : SyncCafeDrinksUseCase, GetCafeDrinksUseCase {
     override fun execute(request: CafeDrinkBulkRequest): CafeDrinkBulkResult {
         adminIngest?.let { return it.sync(request) }
         val drinks = request.drinks.map { it.toDomain() }

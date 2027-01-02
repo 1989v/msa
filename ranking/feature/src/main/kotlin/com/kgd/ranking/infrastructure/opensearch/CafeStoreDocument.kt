@@ -16,6 +16,11 @@ data class CafeStoreDocument(
     val areaCode: String?,
     val missingRounds: Int,
 ) {
+    fun toRecord() = CafeStoreRecord(
+        storeKey, brandSlug, brandName, storeName, branchName, address, location.lat, location.lon, areaCode,
+        mappingStatus = "CONFIRMED", raw = emptyMap(), missingRounds = missingRounds,
+    )
+
     companion object {
         fun of(store: CafeStoreRecord) = CafeStoreDocument(
             storeKey = store.storeKey,

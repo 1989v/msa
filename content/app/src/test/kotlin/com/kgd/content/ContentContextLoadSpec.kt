@@ -285,15 +285,14 @@ class ContentContextLoadSpec(
                 unknown.sugarPer100ml shouldBe null
             }
             // Store coordinates are an in-memory fixture; every menu candidate still runs against MySQL.
-            val storeFixture = object : CafeStoreRepositoryPort {
+            val storeFixture = object : CafeStoreLookupPort {
                 override fun metadata() = CafeSnapshotMeta("mysql-test", today, java.time.Instant.now(), java.time.Instant.now(), "test")
                 override fun areas(parent: String?) = listOf(CafeArea("1100000000", "서울", "PROVINCE", null, 37.5, 127.0, "https://official.example/area"))
                 override fun area(code: String): CafeArea? = null
                 override fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, limit: Int) =
                     listOf("coffeebean", "mega", "compose", "ediya").map { brand -> CafeStoreRecord(brand, brand, brand, brand, null, "서울", 37.5, 127.0, "1100000000", "CONFIRMED", emptyMap()) }
                 override fun storeCounts() = emptyMap<String, Long>()
-                override fun visibleAfter(storeKey: String, limit: Int): List<CafeStoreRecord> = error("read-only fixture")
-                override fun replace(snapshot: CafeStoreSnapshot): Int = error("read-only fixture")
+                override fun refresh() = Unit
             }
             val nearby = CafeNearbyService(storeFixture, ctx.getBean(CafeDrinkRepositoryPort::class.java), true)
             val local = nearby.search(CafeNearbyRequest(CafeLocation("CURRENT", 37.5, 127.0), q = "녹차라떼", drinkName = "말차라떼", groupByBrand = true))

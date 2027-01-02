@@ -16,7 +16,7 @@ import java.time.ZoneOffset
 import java.math.BigDecimal
 
 class CafeNearbyServiceTest : BehaviorSpec({
-    val port = mockk<CafeStoreRepositoryPort>()
+    val port = mockk<CafeStoreLookupPort>()
     val drinks = mockk<CafeDrinkRepositoryPort>()
     val province = CafeArea("1100000000", "서울", "PROVINCE", null, 37.5, 127.0, "https://www.data.go.kr/reference")
     val area = province.copy(code = "1168000000", name = "강남구", level = "DISTRICT", parentCode = province.code)
@@ -283,12 +283,6 @@ class CafeNearbyServiceTest : BehaviorSpec({
             CafeNearbyService(port, drinks, false).capability().nearbyEnabled shouldBe false
             every { port.areas(null) } returns emptyList()
             service.capability().nearbyEnabled shouldBe false
-        }
-        Then("partial and fixture snapshots never mutate") {
-            val snapshot = CafeStoreSnapshot("v2", false, null, Instant.now(), "v1", listOf(store), listOf(province, area), 2, 1)
-            shouldThrow<IllegalArgumentException> { service.sync(snapshot) }
-            shouldThrow<IllegalArgumentException> { service.sync(snapshot.copy(complete = true, sourceTotal = 1, stores = listOf(store.copy(storeKey = "SAMPLE-1")))) }
-            verify(exactly = 0) { port.replace(any()) }
         }
     }
     Given("typed milk evidence on nearby menu selection") {

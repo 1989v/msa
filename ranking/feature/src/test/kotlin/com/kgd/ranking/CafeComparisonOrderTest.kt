@@ -2,7 +2,7 @@ package com.kgd.ranking
 
 import com.kgd.ranking.application.cafe.dto.CafeDrinkQuery
 import com.kgd.ranking.application.cafe.port.CafeDrinkRepositoryPort
-import com.kgd.ranking.application.cafe.port.CafeStoreRepositoryPort
+import com.kgd.ranking.application.cafe.port.CafeStoreLookupPort
 import com.kgd.ranking.application.cafe.service.CafeDrinkService
 import com.kgd.ranking.infrastructure.persistence.entity.CafeEffectiveDrinkJpaEntity
 import com.kgd.ranking.infrastructure.persistence.repository.CafeDrinkQueryRepository
@@ -33,7 +33,7 @@ class CafeComparisonOrderTest : BehaviorSpec({
     every { port.variants(any()) } answers { repository.variants(firstArg()) }
     every { port.sharedNames(any()) } answers { repository.sharedNames(firstArg()) }
     every { port.brands() } answers { repository.brands() }
-    val stores = mockk<CafeStoreRepositoryPort>()
+    val stores = mockk<CafeStoreLookupPort>()
     every { stores.storeCounts() } returns mapOf("mega" to 4292L, "compose" to 3052L, "starbucks" to 2261L, "paik" to 1784L, "angelinus" to 196L)
     val service = CafeDrinkService(port, stores = stores)
 

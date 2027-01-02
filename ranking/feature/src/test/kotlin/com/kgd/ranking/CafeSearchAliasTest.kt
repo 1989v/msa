@@ -53,7 +53,7 @@ class CafeSearchAliasTest : BehaviorSpec({
             val compared=CafeDrinkService(drinks).compare("말차라떼",CafeDrinkQuery())
             val keys=compared.map { it.representative.drinkKey }
             keys.forEach { key -> every { drinks.find(key) } returns compared.single { it.representative.drinkKey==key }.representative }
-            val stores=mockk<CafeStoreRepositoryPort>()
+            val stores=mockk<CafeStoreLookupPort>()
             every { stores.metadata() } returns CafeSnapshotMeta("v1",LocalDate.now(),Instant.now(),Instant.now(),"v1")
             every { stores.areas(null) } returns listOf(CafeArea("1100000000","서울","PROVINCE",null,37.5,127.0,"https://www.data.go.kr"))
             every { stores.candidates(any(),any(),any(),any(),any()) } returns compared.map { CafeStoreRecord(it.brandSlug,it.brandSlug,it.brandName,it.brandName,null,"서울 강남구",37.5,127.0,"1168000000","CONFIRMED",emptyMap()) }

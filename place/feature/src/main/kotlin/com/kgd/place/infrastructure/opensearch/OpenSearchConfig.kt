@@ -1,5 +1,6 @@
 package com.kgd.place.infrastructure.opensearch
 
+import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.cfg.DateTimeFeature
 import tools.jackson.module.kotlin.jacksonMapperBuilder
@@ -26,6 +27,8 @@ class OpenSearchConfig {
     fun openSearchTransport(): OpenSearchTransport {
         val mapper = jacksonMapperBuilder()
             .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            // opensearch-java 는 응답 안쪽의 문서만 떼어 읽는다. Jackson 3 기본값은 뒤에 남은 바깥 구조를 오류로 본다.
+            .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .build()
         return ApacheHttpClient5TransportBuilder
             .builder(HttpHost.create(opensearchUri))

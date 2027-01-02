@@ -11,12 +11,8 @@ interface CafeStoreSnapshotJpaRepository : JpaRepository<CafeStoreSnapshotJpaEnt
     @Query("select s from CafeStoreSnapshotJpaEntity s where s.id = 1")
     fun lockCurrent(): CafeStoreSnapshotJpaEntity?
 }
-interface CafeStoreAreaJpaRepository : JpaRepository<CafeStoreAreaJpaEntity, String> {
-    fun findByParentCodeOrderByCode(parent: String?): List<CafeStoreAreaJpaEntity>
-}
+interface CafeStoreAreaJpaRepository : JpaRepository<CafeStoreAreaJpaEntity, String>
 interface CafeStoreJpaRepository : JpaRepository<CafeStoreJpaEntity, String> {
-    @Query("select s from CafeStoreJpaEntity s where s.mappingStatus = 'CONFIRMED' and s.missingRounds < 2 and s.latitude between :minLat and :maxLat and s.longitude between :minLng and :maxLng order by s.storeKey")
-    fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, pageable: Pageable): List<CafeStoreJpaEntity>
     /** 원문 열은 읽지 않는다 — 전국 매장을 훑을 때 받는 양의 대부분이 원문이다. */
     @Query("select s.storeKey as storeKey, s.brandSlug as brandSlug, s.brandName as brandName, s.storeName as storeName, s.branchName as branchName, s.address as address, s.latitude as latitude, s.longitude as longitude, s.areaCode as areaCode, s.missingRounds as missingRounds from CafeStoreJpaEntity s where s.mappingStatus = 'CONFIRMED' and s.missingRounds < 2 and s.storeKey > :after order by s.storeKey")
     fun visibleAfter(after: String, pageable: Pageable): List<CafeStoreRow>

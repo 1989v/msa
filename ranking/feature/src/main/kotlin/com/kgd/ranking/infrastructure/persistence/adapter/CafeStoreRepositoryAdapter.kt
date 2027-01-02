@@ -20,11 +20,7 @@ class CafeStoreRepositoryAdapter(
     private lateinit var entityManager: EntityManager
     override fun metadata() = snapshots.findById(1).orElse(null)?.let { CafeSnapshotMeta(it.version, it.sourceAsOf, it.fetchedAt, it.projectionAsOf, it.mappingRuleVersion) }
     private fun area(e: CafeStoreAreaJpaEntity) = CafeArea(e.code, e.name, e.level, e.parentCode, e.latitude, e.longitude, e.centerSource, sourceAsOf = e.sourceAsOf)
-    override fun areas(parent: String?) = areaRepository.findByParentCodeOrderByCode(parent).map(::area)
-    override fun area(code: String) = areaRepository.findById(code).orElse(null)?.let(::area)
-    @Suppress("UNCHECKED_CAST")
-    private fun record(e: CafeStoreJpaEntity) = CafeStoreRecord(e.storeKey, e.brandSlug, e.brandName, e.storeName, e.branchName, e.address, e.latitude, e.longitude, e.areaCode, e.mappingStatus, mapper.readValue(e.rawJson, Map::class.java) as Map<String, Any?>, e.missingRounds)
-    override fun candidates(minLat: Double, maxLat: Double, minLng: Double, maxLng: Double, limit: Int) = stores.candidates(minLat, maxLat, minLng, maxLng, PageRequest.of(0, limit)).map(::record)
+    override fun areas() = areaRepository.findAll().map(::area)
     override fun storeCounts() = stores.countByBrand().associate { it[0] as String to it[1] as Long }
     override fun visibleAfter(storeKey: String, limit: Int) = stores.visibleAfter(storeKey, PageRequest.of(0, limit)).map {
         CafeStoreRecord(it.storeKey, it.brandSlug, it.brandName, it.storeName, it.branchName, it.address, it.latitude, it.longitude, it.areaCode, "CONFIRMED", emptyMap(), it.missingRounds)
