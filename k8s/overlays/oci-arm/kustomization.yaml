@@ -431,7 +431,7 @@ images:
     newTag: f5ac03c
   - name: commerce/content
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/content
-    newTag: eac38d0
+    newTag: 5c0c874
   - name: commerce/engagement
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/engagement
     newTag: f5ac03c
@@ -446,7 +446,7 @@ images:
     newTag: 7c878d4
   - name: commerce/portal-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/portal-fe
-    newTag: eac38d0
+    newTag: 5c0c874
   - name: commerce/quant-fe
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/quant-fe
     newTag: adf737b
@@ -479,7 +479,7 @@ images:
     newTag: f5ac03c
   - name: commerce/woodland
     newName: ap-chuncheon-1.ocir.io/axyooxbyk5yv/woodland
-    newTag: eac38d0
+    newTag: 5c0c874
   # 인프라 이미지 — default-deny egress 라 기동 래퍼의 nori 다운로드가 불가.
   # analysis-nori 베이크 이미지로 교체 (docker/opensearch/Dockerfile, 수동 빌드·푸시)
   - name: opensearchproject/opensearch
