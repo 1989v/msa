@@ -19,7 +19,7 @@ const PACK_LAYERS = Array.from({ length: SHARDS }, (_, shard) => ({
  * 큰 게임마다 따로 둔다. 나머지는 게임 이름으로 흩는다. HTML 에는 빌드 지문이 찍혀 dist 에 남긴다.
  * 자산이 10 MiB 를 넘는 게임은 여기에 있어야 한다 — 테스트가 확인한다. 게임을 내리면 빈 묶음이 생길 수 있다. */
 export const LARGE_GAMES = [
-  'arena-real', 'deep-night', 'duel-defense', 'infinity-step', 'ranger-outpost', 'sheath-watch',
+  'archer-keep', 'arena-real', 'deep-night', 'duel-defense', 'infinity-step', 'ranger-outpost', 'sheath-watch',
   'twin-banner-defense',
 ];
 const GAME_SHARDS = 6;

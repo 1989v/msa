@@ -107,6 +107,7 @@ COPY --from=builder /static-layers/diorama-packs-23 /usr/share/nginx/html
 COPY --from=builder /static-layers/dioramas /usr/share/nginx/html
 COPY --from=builder /static-layers/place-osm /usr/share/nginx/html
 COPY --from=builder /static-layers/travel-national /usr/share/nginx/html
+COPY --from=builder /static-layers/games-archer-keep /usr/share/nginx/html
 COPY --from=builder /static-layers/games-arena-real /usr/share/nginx/html
 COPY --from=builder /static-layers/games-deep-night /usr/share/nginx/html
 COPY --from=builder /static-layers/games-duel-defense /usr/share/nginx/html
