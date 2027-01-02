@@ -7,6 +7,9 @@
   - 직전 실행 이후 새로 실패한 것이 있을 때
   - 하루 한 번(요약 시각), 실패 중인 것이 남아 있을 때
   - 주 한 번(요약 시각), 실패가 없어도 — 감시 자체가 살아 있다는 신호
+
+서버 디스크 사용률도 같은 잡이 재서 알린다. DISK_WARN 을 넘으면 하루 한 번, DISK_URGENT 를 넘으면 매번 보내고,
+주 한 번은 사용률과 상관없이 지금 값을 보낸다.
 """
 from __future__ import annotations
 
@@ -27,6 +30,8 @@ RUN_MINUTE = int(os.environ.get("RUN_MINUTE", "7"))          # CronJob schedule 
 DIGEST_HOUR_KST = int(os.environ.get("DIGEST_HOUR_KST", "9"))
 HEARTBEAT_WEEKDAY = int(os.environ.get("HEARTBEAT_WEEKDAY", "0"))   # 0 = 월요일(KST)
 LABEL = os.environ.get("ALERT_LABEL", "1989v")
+DISK_WARN = float(os.environ.get("DISK_WARN", "80"))         # 미사용 이미지는 kubelet 이 70% 에서 지운다 — 넘었다면 데이터가 늘고 있다
+DISK_URGENT = float(os.environ.get("DISK_URGENT", "90"))     # kubelet 은 여유가 5% 아래면 파드를 내쫓는다. 이 잡도 못 뜨므로 그 전에 알린다
 
 
 def parse(ts: str | None) -> datetime | None:
@@ -90,6 +95,26 @@ def message(fails: list[dict], watched: int, now: datetime) -> str | None:
     return None
 
 
+def disk_usage() -> tuple[float, float]:
+    """서버 디스크 사용률(%)과 남은 GiB. 컨테이너의 루트가 서버 디스크 위에 있어 호스트 권한 없이 잰다."""
+    st = os.statvfs("/")
+    return 100 * (1 - st.f_bavail / st.f_blocks), st.f_bavail * st.f_frsize / 2**30
+
+
+def disk_message(used: float, free: float, now: datetime) -> str | None:
+    """디스크에 대해 보낼 글. 보낼 것이 없으면 None."""
+    local = scheduled_tick(now).astimezone(KST)
+    digest = local.hour == DIGEST_HOUR_KST
+    head = f"[{LABEL}] 서버 디스크 {used:.0f}% 사용 중, {free:.1f} GiB 남음"
+    if used >= DISK_URGENT:
+        return head + " — 95%를 넘으면 서비스가 강제로 내려갑니다. 지금 공간을 비우거나 디스크를 늘려야 합니다."
+    if digest and used >= DISK_WARN:
+        return head + " — 데이터가 늘고 있습니다. 공간을 비우거나 디스크를 늘릴 때입니다."
+    if digest and local.weekday() == HEARTBEAT_WEEKDAY:
+        return head
+    return None
+
+
 def _k8s(path: str) -> dict:
     token = open(f"{SA}/token").read()
     ctx = ssl.create_default_context(cafile=f"{SA}/ca.crt")
@@ -119,8 +144,9 @@ def main() -> int:
     jobs = _k8s("/apis/batch/v1/jobs")["items"]
     watched = sum(1 for cj in cronjobs if not cj["spec"].get("suspend"))
     fails = failing(cronjobs, jobs)
-    text = message(fails, watched, now)
-    print(f"[watch] 감시 대상 {watched} · 실패 중 {len(fails)} · 이번에 알림 {'있음' if text else '없음'}")
+    used, free = disk_usage()
+    text = "\n\n".join(t for t in (message(fails, watched, now), disk_message(used, free, now)) if t) or None
+    print(f"[watch] 감시 대상 {watched} · 실패 중 {len(fails)} · 디스크 {used:.0f}% · 이번에 알림 {'있음' if text else '없음'}")
     for f in fails:
         print("[watch] " + _line(f))
     dry = os.environ.get("DRY_RUN") == "1"
