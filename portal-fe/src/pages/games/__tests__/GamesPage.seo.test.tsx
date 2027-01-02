@@ -51,7 +51,7 @@ it.each(['ko', 'en'])('shows shared selection copy and local detail links: %s', 
  expect(view.container.querySelector('.games-subtitle')?.textContent).toBe(gameHubIntro(lang));
  expect(view.container.querySelectorAll('h1')).toHaveLength(1);
  expect(view.container.querySelector('h1')?.firstChild?.textContent).toBe(hubMeta(lang, 82).heading);
- expect(description()).toBe(hubMeta(lang, 82).description);
+ await waitFor(() => expect(description()).toBe(hubMeta(lang, 82).description));
  for (const pick of guide.picks) {
   expect(screen.getByRole('link', { name: pick.title }).getAttribute('href')).toBe(pick.href);
   expect(screen.getByText(pick.reason)).toBeTruthy();
