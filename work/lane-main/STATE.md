@@ -3,7 +3,8 @@
 ## 여기서 시작 (2027-01-02 15:30 기준. 아래의 옛 기록과 다르면 이쪽이 맞다)
 - 118 / 182 통과, 모두 운영. 만들던 것은 없다. **사용자가 다시 시작하라고 할 때까지 새 장소를 만들지 않는다**
 - 남은 곳 61 + 멈춘 곳 2(채석강 128982, 천지연 126438). 이름과 번호는 레포 `docs/plans/2026-12-30-tour-diorama-rebuild.md` 의 「남은 곳 목록」. 에버랜드는 만들지 않는다
-- 만들다 멈춘 세 곳부터: 인사동(`lane-jeju/later-insadong`), 우포늪(`lane-gyeongju/later-upo`), 성수동(`lane-chungcheong/later-seongsu`). 각 폴더의 `source/` 에 새 파일과 변경분을 꺼내 두었고 원격 `diorama/lane-*` 에도 있다. stash 를 쓰지 않아도 된다
+- 만들다 멈춘 세 곳부터: 인사동(`lane-jeju/later-insadong`), 우포늪(`lane-gyeongju/later-upo`), 성수동(`lane-chungcheong/later-seongsu`). 각 폴더의 `source/` 에 새 파일과 변경분을 꺼내 두었고 원격 `diorama/lane-*` 에도 있다. stash 를 쓰지 않아도 된다.
+  `tracked.patch` 는 `git apply --3way` 로 붙이고, 부딪히는 줄(인사동 2, 우포늪 7, 성수동 6 파일)은 목록에 한 줄씩 더한 것이라 양쪽을 다 살린다. 새 재질 번호는 지금 `MATS` 맨 뒤로 다시 받는다
 - 체크아웃 `~/IdeaProjects/msa-diorama`(브랜치 `lane/all`, origin/main 과 같다)만 있다. 갈래를 다시 열려면 `tools/LANE.md` 끝을 본다
 - 용량: 파일 전체 244 MiB, 상한 350. 통과한 곳 평균 1.61 MiB. 남은 곳을 같은 크기로 만들면 약 330 MiB
 - 무료 저장 공간: 이미지 7.56 + 버킷 0.53 = 약 8.1 GiB. 그중 2.28 은 지우기 대기라 2027-01-04 무렵 약 5.8 로 내려간다. 배포는 그 뒤가 여유롭다. 배포 전에 `free-tier.sh <올릴 MiB>` 를 돌린다. 아래 옛 기록의 둘째 인수 0.486 은 이제 붙이지 않는다
